@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paris à deux</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#3f1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Paris à deux">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, tender: a romantic trip companion with the polish of a shipped app
+   IDEA a Paris winter evening in your pocket: the city's skyline, its golden tower, Métro line badges, boarding-pass stubs
+   PICTURE illustrated skyline with the lit Eiffel Tower that sparkles; sky changes with each day (afternoon, dusk, blue hour, morning)
+   COLOUR blush paper ground, deep wine ink, Moulin rouge accent, tower gold for times; night = wine-black
+   TYPE Instrument Serif for names and times + Inter for the working parts
+   LAYOUT hero band ~40% then sticky day tabs; laptop: stops left, story card sticky right; phone: one column, swipe between days */
+:root{color-scheme:light dark;--bg:light-dark(#fbf0ec,#140a0f);--surf:light-dark(#ffffff,#21121a);--surf2:light-dark(#f5e1db,#2c1820);--ink:light-dark(#2a0e18,#f8e9ec);--mute:light-dark(#7a5560,#c7a5ae);--line:light-dark(#ecd3cc,#3c232b);--rouge:light-dark(#cf1f3d,#ff5d78);--gold:light-dark(#9a6a1c,#f0c46a);--wine:#3f1020;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+
+/* hero */
+.hero{position:relative;height:clamp(360px,42vw,560px);overflow:hidden;color:var(--htext,#fff);transition:color .9s var(--ease)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sky{opacity:0;transition:opacity 1.1s var(--ease)}
+.hero[data-sky="0"] .sky0,.hero[data-sky="1"] .sky1,.hero[data-sky="2"] .sky2,.hero[data-sky="3"] .sky3,.hero[data-sky="4"] .sky4{opacity:1}
+.hero[data-sky="0"],.hero[data-sky="3"]{--htext:#2a0e18;--spk:.55;--beam:0;--win:.5}
+.hero[data-sky="1"],.hero[data-sky="2"],.hero[data-sky="4"]{--htext:#fff;--spk:1;--beam:1;--win:1}
+.beam{opacity:calc(var(--beam)*.9);transition:opacity 1s;transform-origin:0 -404px;animation:sweep 9s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+.spk{opacity:0;animation:tw 1.8s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:0}50%{opacity:var(--spk)}}
+.win{opacity:var(--win);transition:opacity 1s}
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow i{position:absolute;top:-10px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.75;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),600px,0)}}
+.htxt{position:absolute;left:max(5vw,18px,env(safe-area-inset-left));top:max(26px,env(safe-area-inset-top));right:16px;z-index:2}
+.htxt h1{margin:0;font:400 clamp(52px,9vw,104px)/.9 "Instrument Serif",Georgia,serif;letter-spacing:-.02em}
+.htxt h1 em{font-style:italic}
+.htxt p{margin:12px 0 0;font-size:15px;font-weight:500;opacity:.92;max-width:22em}
+.pill{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 14px 8px 10px;border-radius:99px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:14px;font-weight:600}
+.hero[data-sky="0"] .pill,.hero[data-sky="3"] .pill{background:rgba(255,255,255,.45);border-color:rgba(42,14,24,.12)}
+.pill b{width:8px;height:8px;border-radius:50%;background:var(--rouge);box-shadow:0 0 0 0 var(--rouge);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+#daysub{display:block;transition:opacity .35s,transform .35s var(--ease)}
+#daysub.swap{opacity:0;transform:translateY(6px)}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--line);padding:10px max(5vw,12px)}
+.tabrow{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:760px;margin:0 auto;background:var(--surf2);border-radius:18px;padding:4px}
+.tab{position:relative;z-index:1;border:0;background:none;padding:6px 2px;border-radius:14px;display:grid;justify-items:center;line-height:1.1;min-height:52px;align-content:center;transition:color .3s}
+.tab small{font-size:13px;color:var(--mute);font-weight:500;transition:color .3s}
+.tab span{font:400 24px/1 "Instrument Serif",Georgia,serif}
+.tab[aria-selected=true]{color:#fff}
+.tab[aria-selected=true] small{color:rgba(255,255,255,.8)}
+.tab:focus-visible{outline:2px solid var(--rouge);outline-offset:2px}
+.ind{position:absolute;top:4px;bottom:4px;left:0;width:20%;border-radius:14px;background:var(--wine);box-shadow:0 6px 18px -6px rgba(63,16,32,.6);transition:transform .55s var(--spring),width .55s var(--spring)}
+:root[data-theme=dark] .ind{background:#7a1f3a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ind{background:#7a1f3a}}
+
+/* panels */
+main{padding:clamp(22px,4vw,48px) max(5vw,16px,env(safe-area-inset-left)) 64px;max-width:1180px;margin:0 auto}
+.panel{display:none}
+.panel.on{display:block}
+.panel.on.play{animation:pin .55s var(--ease) both}
+.panel[data-dir="-1"].on.play{animation-name:pinL}
+@keyframes pin{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes pinL{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+.play .rise{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0)*60ms + 80ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.dhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;margin-bottom:26px}
+.dhead h2{margin:0;font:400 clamp(38px,5.5vw,56px)/1.02 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;text-wrap:balance}
+.dhead h2 em{display:block;font-size:.5em;font-style:normal;font-family:Inter,sans-serif;font-weight:600;letter-spacing:0;color:var(--mute);margin-bottom:8px}
+.sun{display:flex;gap:14px;font-size:14px;color:var(--mute);white-space:nowrap}
+.sun b{color:var(--ink);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start}
+.aside{position:sticky;top:96px;display:grid;gap:16px}
+
+/* stops */
+.stops{display:grid;gap:14px}
+.stop{display:grid;grid-template-columns:76px minmax(0,1fr);gap:0 26px;position:relative}
+.when{text-align:right;padding-top:16px;position:relative}
+.when b{display:block;font:400 30px/1 "Instrument Serif",Georgia,serif;color:var(--gold);white-space:nowrap}
+.when span{display:block;font-size:13px;color:var(--mute);margin-top:4px;white-space:nowrap}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;position:relative;transition:transform .25s var(--ease),box-shadow .25s}
+.card:hover{box-shadow:0 14px 34px -18px rgba(63,16,32,.35)}
+.card::before{content:"";position:absolute;left:-19px;top:24px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--gold)}
+.stop:not(:last-child) .card::after{content:"";position:absolute;left:-14px;top:37px;bottom:-26px;width:1px;background:var(--line)}
+.stop.now .card{border-color:var(--rouge);box-shadow:0 0 0 3px color-mix(in srgb,var(--rouge) 18%,transparent)}
+.stop.now .card::before{background:var(--rouge);border-color:var(--rouge);animation:ping 1.8s infinite;box-shadow:0 0 0 0 var(--rouge)}
+.stop.done .card{background:color-mix(in srgb,var(--surf) 70%,var(--surf2))}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--surf2);color:var(--mute)}
+.tag.book{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}
+.tag.todo{background:color-mix(in srgb,var(--rouge) 12%,transparent);color:var(--rouge)}
+.tag.now{background:var(--rouge);color:#fff}
+.card h3{margin:0 0 4px;font:400 26px/1.1 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
+.card p{margin:0;color:color-mix(in srgb,var(--ink) 82%,var(--bg))}
+.route{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px;font-size:14px;font-weight:500}
+.ln{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 5px;border-radius:50%;font-weight:700;font-size:13px;flex:none}
+.ln.w{border-radius:13px;background:var(--surf2);color:var(--ink);padding:3px 10px;height:auto;min-height:26px;font-weight:600;flex:0 1 auto;text-align:left}
+.arr{color:var(--mute)}
+.fact{margin-top:14px;border-radius:16px;background:var(--surf2)}
+.fbtn{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;padding:12px 14px;min-height:46px;text-align:left;font-weight:600;font-size:15px;border-radius:16px}
+.fbtn svg{flex:none;color:var(--gold)}
+.fbtn .chev{margin-left:auto;transition:transform .45s var(--spring);color:var(--mute)}
+.fbtn[aria-expanded=true] .chev{transform:rotate(180deg)}
+.fbtn:focus-visible,.go:focus-visible,.heart:focus-visible{outline:2px solid var(--rouge);outline-offset:2px}
+.fwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.fwrap>div{overflow:hidden}
+.fwrap p{padding:0 16px 16px 44px;font-size:15.5px;opacity:0;transform:translateY(-6px);transition:opacity .4s .1s,transform .5s var(--ease)}
+.fbtn[aria-expanded=true]+.fwrap{grid-template-rows:1fr}
+.fbtn[aria-expanded=true]+.fwrap p{opacity:1;transform:none}
+.acts{display:flex;gap:10px;margin-top:14px}
+.go{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;border-radius:14px;background:var(--rouge);color:#fff;font-weight:600;transition:transform .2s var(--spring)}
+.go:active,.heart:active{transform:scale(.95)}
+.heart{width:46px;height:46px;flex:none;border-radius:14px;border:1px solid var(--line);background:var(--surf);display:grid;place-items:center;color:var(--mute);transition:transform .2s var(--spring),color .2s,background .2s}
+.heart[aria-pressed=true]{color:#fff;background:var(--rouge);border-color:var(--rouge)}
+.heart[aria-pressed=true] svg{animation:pop .5s var(--spring)}
+@keyframes pop{40%{transform:scale(1.35)}}
+.back{margin:10px 0 0 102px;padding:16px;border-radius:22px;border:1.5px dashed color-mix(in srgb,var(--gold) 45%,var(--line));display:grid;gap:12px;font-size:14px;color:var(--mute)}
+.bk-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.bk-h b{font-family:'Instrument Serif',serif;font-weight:400;font-size:22px;color:var(--ink)}
+.bk-go,.fab{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border:0;border-radius:14px;background:var(--wine);color:#f9e4e8;font-weight:600;font-size:15px;transition:transform .2s var(--spring)}
+.bk-go:active,.fab:active{transform:scale(.96)}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:40;border-radius:99px;box-shadow:0 12px 30px -10px rgba(42,14,24,.6);transform:translateY(0);transition:transform .45s var(--spring),opacity .3s}
+.fab.hide{transform:translateY(120px);opacity:0;pointer-events:none}
+:root[data-theme=dark] .bk-go,:root[data-theme=dark] .fab{background:#7a1f3a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bk-go,:root:not([data-theme=light]) .fab{background:#7a1f3a}}
+.bday{position:relative;overflow:hidden;margin:0 0 22px;padding:22px 22px 24px;border-radius:24px;background:linear-gradient(120deg,var(--rouge),#e0607e 55%,var(--gold));color:#fff;display:grid;gap:4px}
+.bday small{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.bday b{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(30px,6vw,44px);line-height:1.05}
+.bday span{opacity:.92;max-width:44ch}
+.bd-hearts i{position:absolute;bottom:-20px;width:14px;height:14px;background:rgba(255,255,255,.55);transform:rotate(45deg);animation:bdfloat 7s linear infinite}
+.bd-hearts i::before,.bd-hearts i::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:inherit}
+.bd-hearts i::before{left:-7px}.bd-hearts i::after{top:-7px}
+.bd-hearts i:nth-child(1){left:8%;animation-delay:-1s}.bd-hearts i:nth-child(2){left:20%;animation-delay:-4s;scale:.7}.bd-hearts i:nth-child(3){left:33%;animation-delay:-2.5s}.bd-hearts i:nth-child(4){left:47%;animation-delay:-6s;scale:.6}.bd-hearts i:nth-child(5){left:60%;animation-delay:-3s}.bd-hearts i:nth-child(6){left:71%;animation-delay:-5.2s;scale:.8}.bd-hearts i:nth-child(7){left:82%;animation-delay:-.5s;scale:.6}.bd-hearts i:nth-child(8){left:90%;animation-delay:-3.8s}.bd-hearts i:nth-child(9){left:96%;animation-delay:-6.5s;scale:.5}
+html.lock{overflow:hidden}
+.wlw{display:grid;gap:14px}.wlh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:6px 0 0}.wlh span{font-weight:500;color:var(--mute);font-size:14px;text-transform:none;letter-spacing:0}
+.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.wc{position:relative;overflow:hidden;border:0;width:100%;text-align:left;border-radius:24px;padding:18px 20px;color:#fff;background:var(--g);min-height:168px;display:grid;grid-template-rows:auto 1fr auto;gap:6px;font:inherit;cursor:pointer;box-shadow:0 18px 40px -22px rgba(20,6,12,.75),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .35s var(--spring),box-shadow .35s}
+.wc:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 26px 50px -24px rgba(20,6,12,.8),inset 0 1px 0 rgba(255,255,255,.18)}.wc:active{transform:scale(.97)}
+.wc::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.22) 48%,transparent 60%);transform:translateX(-120%);animation:shine 6s ease-in-out infinite;animation-delay:calc(var(--i,0)*.7s)}
+@keyframes shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.wc-ic{position:absolute;right:-18px;bottom:-22px;opacity:.13;pointer-events:none}
+.wc-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.wc-top small{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.wc b{font-family:'Instrument Serif',serif;font-weight:400;font-size:32px;line-height:1.05;align-self:end}
+.wc-bot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;opacity:.95}.wc-bot em{font-style:normal;font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);white-space:nowrap}
+.wbtn{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--gold) 50%,var(--line));background:color-mix(in srgb,var(--gold) 12%,var(--surf));color:var(--ink);font-weight:700;font-size:14px;flex:none;transition:transform .2s var(--spring)}.wbtn:active{transform:scale(.95)}
+.pm{position:fixed;inset:0;z-index:46;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(20,6,12,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .35s}
+.pm.on{opacity:1;pointer-events:auto}
+.pc{width:min(460px,100%);max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;border-radius:28px;background:var(--surf);color:var(--ink);transform-origin:top left;transition:transform .6s var(--spring),opacity .4s;box-shadow:0 40px 90px -30px rgba(0,0,0,.6)}
+.pm:not(.on) .pc{transform:translateY(40px) scale(.96);opacity:0}
+.ph{position:relative;overflow:hidden;background:var(--g);color:#fff;padding:18px 20px 22px}
+.ph h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:38px;line-height:1.05;margin:8px 0 2px}.ph p{margin:0;opacity:.9;font-weight:600}
+.px{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:24px;line-height:1;display:grid;place-items:center}
+.bc{display:grid;justify-items:center;gap:10px;padding:22px 20px 6px;text-align:center}.bc small{color:var(--mute);font-weight:600}
+.bcode{display:flex;gap:6px;font:700 clamp(34px,10vw,46px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
+.bcode i{font-style:normal;display:inline-grid;place-items:center;min-width:1.05em;padding:8px 4px;border-radius:10px;background:var(--surf2);opacity:0;transform:translateY(14px) rotateX(70deg)}
+.pm.on .bcode i{animation:flipin .6s var(--spring) forwards;animation-delay:calc(.25s + var(--d)*.07s)}
+@keyframes flipin{to{opacity:1;transform:none}}
+.tix{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:18px 0 4px}.tix::-webkit-scrollbar{display:none}
+.tk{flex:0 0 100%;scroll-snap-align:center;display:grid;justify-items:center;gap:4px;padding:0 20px;text-align:center}
+.tk small{color:var(--mute);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.tk b{font-family:'Instrument Serif',serif;font-weight:400;font-size:28px;line-height:1.1}.tk span{color:var(--mute);font-size:14px}
+.qr{margin-top:10px;padding:14px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 16px 30px -18px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.qr img{display:block;width:min(230px,62vw);height:auto;image-rendering:pixelated;opacity:0;transform:scale(.8);transition:opacity .5s .3s,transform .7s var(--spring) .3s}
+.pm.on .qr img{opacity:1;transform:none}
+.qr::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--rouge);box-shadow:0 0 14px var(--rouge);opacity:0}
+.pm.on .qr::after{animation:scan 1.4s ease-in-out .55s 1 forwards}
+@keyframes scan{0%{top:6px;opacity:1}90%{opacity:1}100%{top:calc(100% - 6px);opacity:0}}
+.tnum{margin-top:10px;border:0;background:var(--surf2);border-radius:99px;padding:6px 12px;font:600 13px ui-monospace,Menlo,monospace;color:var(--ink)}
+.tdots{display:flex;justify-content:center;gap:6px;padding:8px}.tdots i{width:7px;height:7px;border-radius:9px;background:var(--line);transition:width .3s var(--spring),background .3s}.tdots i.on{width:20px;background:var(--rouge)}
+.hint{margin:0 20px;text-align:center;font-size:13px;color:var(--mute)}
+.prow{margin:16px 20px 0;display:grid;gap:0;border-top:1px solid var(--line)}.prow div{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.prow dt{color:var(--mute);font-size:14px}.prow dd{margin:0;font-weight:600;font-size:14px}
+.ptips{margin:14px 20px 0;padding-left:18px;font-size:14px;color:var(--mute);display:grid;gap:6px}
+.pacts{display:grid;gap:8px;padding:18px 20px 22px}.pacts .go{min-height:50px}.pacts a.btn2{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+.jcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 28px}.jt{margin:0 0 8px;font-weight:700}
+.jr{list-style:none;margin:0 0 12px;padding:0;position:relative}
+.jr::before{content:"";position:absolute;left:63px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--rouge),var(--gold));transform-origin:top;transform:scaleY(0);transition:transform 1.2s var(--ease) .3s}
+.panel.play .jr::before{transform:scaleY(1)}
+.jr li{display:grid;grid-template-columns:46px 1fr;gap:34px;padding:6px 0;font-size:14px;position:relative}
+.jr li::after{content:"";position:absolute;left:59px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--surf);border:2px solid var(--rouge)}
+.jr b{font-variant-numeric:tabular-nums}.jr small{display:block;color:var(--mute)}
+/* variants */
+.vsw{display:grid;gap:10px;margin:-8px 0 26px}.vsw>small{font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.02em}
+.vseg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vseg button{display:flex;gap:14px;align-items:flex-start;text-align:left;padding:14px 16px;border-radius:20px;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .3s,background .3s,transform .25s var(--spring),box-shadow .3s}
+.vseg button:active{transform:scale(.98)}
+.vseg button b{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font:400 26px/1 'Instrument Serif',serif;background:var(--surf2);color:var(--mute);transition:background .3s,color .3s,transform .5s var(--spring)}
+.vseg button strong{display:block;font-size:16px}.vseg button em{display:block;font-style:normal;font-size:13px;line-height:1.45;color:var(--mute);margin-top:3px}
+.vseg button[aria-checked=true]{border-color:var(--rouge);background:color-mix(in srgb,var(--rouge) 7%,var(--surf));box-shadow:0 14px 30px -20px var(--rouge)}
+.vseg button[aria-checked=true] b{background:var(--rouge);color:#fff;transform:rotate(-6deg) scale(1.05)}
+.panel[data-v=a] .stop[data-v=b],.panel[data-v=b] .stop[data-v=a]{display:none}
+.stop.vin{animation:vin .6s var(--spring) both;animation-delay:calc(var(--j,0)*80ms)}
+@keyframes vin{from{opacity:0;transform:translateX(24px) scale(.98)}to{opacity:1;transform:none}}
+.stop.lastv .card::after{display:none}
+.tag.vtag{background:var(--ink);color:var(--bg)}
+@media (max-width:600px){.vseg{grid-template-columns:1fr}}
+/* story button */
+.more{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:14px;padding:12px 14px 12px 16px;border:0;border-radius:16px;background:var(--g);color:#fff;font:inherit;text-align:left;cursor:pointer;transition:transform .25s var(--spring)}
+.more::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.25) 50%,transparent 65%);transform:translateX(-120%);animation:shine 5s ease-in-out infinite}
+.more:active{transform:scale(.98)}
+.more-t{display:grid;font-weight:700;font-size:15px}.more-t small{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.more-a{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);transition:transform .35s var(--spring)}
+.more:hover .more-a{transform:translateX(4px)}
+/* story page */
+.dp{position:fixed;inset:0;z-index:44;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);transform:translateX(100%);visibility:hidden;transition:transform .6s var(--spring),visibility 0s .6s;-webkit-overflow-scrolling:touch}
+.dp.on{transform:none;visibility:visible;transition:transform .6s var(--spring),visibility 0s}
+.dp-bar{position:sticky;top:0;z-index:3;height:0}
+.dp-back{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;display:inline-flex;align-items:center;gap:4px;height:44px;padding:0 16px 0 10px;border-radius:99px;border:0;background:rgba(20,6,12,.35);color:#fff;font:600 15px Inter,sans-serif;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background .3s,color .3s}
+.dp.scrolled .dp-back{background:color-mix(in srgb,var(--surf) 85%,transparent);color:var(--ink);box-shadow:0 6px 20px -10px rgba(0,0,0,.35)}
+.dp-prog{position:absolute;top:0;left:0;right:0;height:3px;background:var(--rouge);transform-origin:left;transform:scaleX(0)}
+.dp-hero{position:relative;overflow:hidden;min-height:min(62vh,520px);display:flex;align-items:flex-end;background:var(--g);color:#fff;padding:96px max(6vw,22px) 70px}
+.dp-orbs i{position:absolute;border-radius:50%;filter:blur(30px);opacity:.45;background:rgba(255,255,255,.35);animation:orb 14s ease-in-out infinite alternate}
+.dp-orbs i:nth-child(1){width:260px;height:260px;right:-60px;top:-40px}.dp-orbs i:nth-child(2){width:180px;height:180px;left:10%;top:30%;animation-duration:18s;opacity:.25}.dp-orbs i:nth-child(3){width:120px;height:120px;right:30%;bottom:10%;animation-duration:11s;opacity:.3}
+@keyframes orb{to{transform:translate(-40px,30px) scale(1.15)}}
+.dp-hin{position:relative;max-width:760px;margin:0 auto;width:100%;will-change:transform,opacity}
+.dp-hin small{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.dp-hin h2{margin:10px 0 8px;font:400 clamp(46px,11vw,92px)/.95 'Instrument Serif',serif;letter-spacing:-.02em}
+.dp-hin h2 span{display:inline-block;opacity:0;transform:translateY(40px) rotate(4deg)}
+.dp.on .dp-hin h2 span{animation:wup .9s var(--spring) forwards;animation-delay:calc(.25s + var(--w)*.09s)}
+@keyframes wup{to{opacity:1;transform:none}}
+.dp-hin p{margin:0;font-size:18px;opacity:.92}.dp-meta{display:inline-block;margin-top:16px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.16);font-size:13px;font-weight:600}
+.dp-hin small,.dp-hin p,.dp-meta{opacity:0;transform:translateY(12px)}
+.dp.on .dp-hin small,.dp.on .dp-hin p,.dp.on .dp-meta{animation:wup .7s var(--ease) forwards;animation-delay:.2s}
+.dp.on .dp-hin p{animation-delay:.55s}.dp.on .dp-meta{animation-delay:.7s}
+.dp-wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px;fill:var(--bg)}
+.dp-body{max-width:720px;margin:0 auto;padding:8px max(6vw,22px) calc(40px + env(safe-area-inset-bottom))}
+.dp-lead{font:400 clamp(24px,4.6vw,30px)/1.3 'Instrument Serif',serif;margin:0 0 34px;letter-spacing:-.005em}
+.dp-lead::first-letter{float:left;font-size:3.1em;line-height:.85;padding:6px 10px 0 0;color:var(--rouge)}
+.dp-sec{position:relative;padding:0 0 30px 56px;margin:0}
+.dp-sec::before{content:"";position:absolute;left:19px;top:44px;bottom:6px;width:1px;background:linear-gradient(var(--gold),transparent)}
+.dp-n{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--gold);color:var(--gold);font:400 16px 'Instrument Serif',serif}
+.dp-sec h3{margin:4px 0 8px;font:400 28px/1.1 'Instrument Serif',serif}
+.dp-sec p{margin:0;font-size:17px;line-height:1.7;color:color-mix(in srgb,var(--ink) 86%,var(--bg))}
+.dp-ch{display:flex;align-items:center;gap:8px;margin:14px 0 14px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.dp-cur{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:10px}
+.dp-cur li{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:18px;background:var(--surf);border:1px solid var(--line)}
+.dp-cur b{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--wine);color:#f9e4e8;font:400 20px 'Instrument Serif',serif}
+.dp-cur p{margin:0;font-size:16px;line-height:1.6}
+.dp-tip{position:relative;overflow:hidden;padding:20px 22px;border-radius:22px;background:var(--g);color:#fff;margin-bottom:22px}
+.dp-tip small{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85}.dp-tip p{margin:6px 0 0;font:400 22px/1.3 'Instrument Serif',serif}
+.dp-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dp-acts .go{min-height:52px}.dp-acts .btn2{min-height:52px}
+.dp-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+.dp-step{display:grid;gap:2px;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:400 20px/1.15 'Instrument Serif',serif;cursor:pointer;transition:transform .25s var(--spring)}
+.dp-step.r{text-align:right}.dp-step small{font:600 12px Inter,sans-serif;color:var(--mute);letter-spacing:.04em}.dp-step:active{transform:scale(.97)}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .8s var(--spring)}
+.rv.in{opacity:1;transform:none}
+.dp-cur li.rv{transition-delay:calc(var(--d,0)*60ms)}
+.dp-in.sl{animation:sl .55s var(--spring)}.dp-in.sr{animation:sr .55s var(--spring)}
+@keyframes sl{from{opacity:0;transform:translateX(60px)}}@keyframes sr{from{opacity:0;transform:translateX(-60px)}}
+@media (max-width:600px){.dp-sec{padding-left:50px}.dp-acts{grid-template-columns:1fr}.dp-sec p{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.dp-hin h2 span,.dp-hin small,.dp-hin p,.dp-meta{opacity:1;transform:none;animation:none!important}.dp-orbs{display:none}}
+@keyframes bdfloat{0%{translate:0 0;opacity:0}15%{opacity:1}100%{translate:0 -220px;opacity:0}}
+@media (prefers-reduced-motion:reduce){.bd-hearts{display:none}}
+
+/* aside cards */
+.story{background:var(--wine);color:#f9e4e8;border-radius:24px;padding:22px 22px 24px;position:relative;overflow:hidden}
+.story svg.deco{position:absolute;right:-18px;bottom:-22px;opacity:.16}
+.story small{display:block;font-size:14px;color:#f0c46a;font-weight:600;margin-bottom:6px}
+.story h4{margin:0 0 10px;font:400 30px/1.05 "Instrument Serif",Georgia,serif;color:#fff}
+.story p{margin:0;font-size:15.5px;position:relative}
+.box{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:18px}
+.box h5{margin:0 0 10px;font-size:15px}
+.lines{display:flex;flex-wrap:wrap;gap:6px}
+.prog{height:8px;border-radius:9px;background:var(--surf2);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--rouge);border-radius:9px;transition:width .6s var(--spring)}
+.mutep{margin:0;font-size:14px;color:var(--mute)}
+
+/* info */
+.igrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pass{background:var(--surf);border:1px solid var(--line);border-radius:22px;position:relative;overflow:hidden}
+.pass .top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--wine);color:#f9e4e8;font-size:14px;font-weight:600}
+.pass .mid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:18px}
+.iata{font:400 46px/1 "Instrument Serif",Georgia,serif}
+.iata small{display:block;font:500 13px/1.3 Inter,sans-serif;color:var(--mute);margin-top:6px}
+.iata.r{text-align:right}
+.path{display:grid;justify-items:center;color:var(--mute);font-size:13px}
+.path i{display:block;width:100%;border-top:2px dashed var(--line);margin:6px 0}
+.pass .bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;padding:12px 18px 16px;border-top:2px dashed var(--line);font-size:14px;color:var(--mute)}
+.pass .bot b{color:var(--ink);font-weight:600}
+.pass::before,.pass::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--bg);bottom:46px}
+.pass::before{left:-12px}.pass::after{right:-12px}
+.wide{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.btn2{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surf);font-weight:600;font-size:15px}
+.btn2:focus-visible{outline:2px solid var(--rouge)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:12px}
+tr:last-child td{border:0;font-weight:700}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:8px 4px;border-radius:12px;cursor:pointer}
+.chk input{appearance:none;flex:none;width:24px;height:24px;margin:0;border-radius:8px;border:2px solid var(--line);background:var(--surf);display:grid;place-items:center;transition:background .2s,border-color .2s}
+.chk input:checked{background:var(--rouge);border-color:var(--rouge)}
+.chk input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.chk input:focus-visible{outline:2px solid var(--rouge);outline-offset:2px}
+.chk input:checked+span{color:var(--mute);text-decoration:line-through}
+.fix{margin:0;padding-left:20px;display:grid;gap:8px}
+footer{text-align:center;padding:10px 16px 48px;color:var(--mute);font-size:14px}
+footer .serif{font-size:26px;color:var(--ink);display:block;margin-bottom:4px}
+
+/* sheet */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(20,6,12,.45);opacity:0;pointer-events:none;transition:opacity .35s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:51;left:50%;bottom:0;width:min(520px,100%);transform:translate(-50%,105%);background:var(--surf);border-radius:28px 28px 0 0;padding:10px 20px max(22px,env(safe-area-inset-bottom));box-shadow:0 -20px 60px -20px rgba(20,6,12,.5);transition:transform .55s var(--spring)}
+.sheet.on{transform:translate(-50%,0)}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.sheet h3{margin:0;font:400 30px/1.1 "Instrument Serif",Georgia,serif}
+.sheet .addr{margin:4px 0 14px;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surf2);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{border:0;background:none;min-height:40px;border-radius:10px;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--surf);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.opt{display:flex;align-items:center;gap:14px;padding:12px 14px;min-height:60px;border-radius:16px;text-decoration:none;border:1px solid var(--line);margin-bottom:8px;transition:transform .2s var(--spring),background .2s}
+.opt:hover{background:var(--surf2)}.opt:active{transform:scale(.98)}
+.opt .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none}
+.opt b{display:block;font-size:16px}.opt small{color:var(--mute);font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;transition:transform .45s var(--spring);pointer-events:none}
+.toast.on{transform:translate(-50%,0)}
+
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr);gap:22px}.aside{display:contents}.story{order:-1}.aside .box{order:2}.igrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.stop{grid-template-columns:52px minmax(0,1fr);gap:0 22px}.when b{font-size:24px}.card{padding:16px 14px 14px;border-radius:20px}.card::before{left:-17px}.stop:not(:last-child) .card::after{left:-12px}.card h3{font-size:24px}.back{margin-left:0}.iata{font-size:38px}.tab span{font-size:21px}.fwrap p{padding-left:16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}.spk{opacity:calc(var(--spk)*.5)}}
+#gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#2a0e18,#6d1f39 60%,#b98a3e);color:#f9e4e8;text-align:center}
+.unlocked #gate{display:none}
+html:not(.unlocked){overflow:hidden}
+#gate form{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(320px,100%)}
+#gate h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:44px;line-height:1;margin:0}
+#gate p{margin:0;opacity:.85}
+#gate input{width:100%;font:600 28px/1 Inter,system-ui,sans-serif;letter-spacing:.4em;text-align:center;padding:14px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;outline:none}
+#gate input:focus{border-color:#f0c46a}
+#gate button{width:100%;min-height:50px;border:0;border-radius:16px;background:#f0c46a;color:#2a0e18;font:700 16px Inter,system-ui,sans-serif}
+#gate .err{color:#ffb3c0;font-weight:600;min-height:1.4em}
+#gate.shake form{animation:gsh .4s}
+@keyframes gsh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+</style>
+<script>try{if(localStorage.getItem('pad-ok')==='1')document.documentElement.classList.add('unlocked')}catch(e){}</script>
+</head>
+<body>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-t">
+  <form id="gate-f" autocomplete="off">
+    <h1 id="gate-t">Paris à deux</h1>
+    <p>Inserite il codice per entrare</p>
+    <input id="gate-i" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Codice" autofocus>
+    <div class="err" id="gate-e" aria-live="polite"></div>
+    <button type="submit">Entra</button>
+  </form>
+</div>
+<script>
+(function(){
+  var f=document.getElementById('gate-f'),i=document.getElementById('gate-i'),e=document.getElementById('gate-e'),g=document.getElementById('gate');
+  function ok(){try{localStorage.setItem('pad-ok','1')}catch(x){}document.documentElement.classList.add('unlocked')}
+  function check(){if(i.value==='7075'){ok()}else if(i.value.length>=4){e.textContent='Codice sbagliato';g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');i.value=''}}
+  i.addEventListener('input',function(){e.textContent='';if(i.value.length===4)check()});
+  f.addEventListener('submit',function(ev){ev.preventDefault();check()});
+})();
+</script>
+
+<header class="hero" id="hero" data-sky="0">
+  <svg id="scene" viewBox="0 0 1200 480" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3b3a1"/><stop offset="1" stop-color="#fde9d6"/></linearGradient>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1330"/><stop offset=".55" stop-color="#8a3a55"/><stop offset="1" stop-color="#e88a7c"/></linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1834"/><stop offset="1" stop-color="#5d6fa6"/></linearGradient>
+      <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7c0dc"/><stop offset="1" stop-color="#f7dccb"/></linearGradient>
+      <linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#100710"/><stop offset="1" stop-color="#43192b"/></linearGradient>
+      <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe09a"/><stop offset=".5" stop-color="#e2a54b"/><stop offset="1" stop-color="#a8682a"/></linearGradient>
+      <linearGradient id="beamg" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient>
+      <linearGradient id="river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1524"/><stop offset="1" stop-color="#1c0a12"/></linearGradient>
+      <pattern id="lat" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0L9 9M9 0L0 9" stroke="#6b3214" stroke-opacity=".45" stroke-width="1"/></pattern>
+      <clipPath id="tclip"><path id="tpath" d="M-120 0C-100-50-80-95-66-120L-34-230C-24-280-16-315-12-340L-5-395L5-395L12-340C16-315 24-280 34-230L66-120C80-95 100-50 120 0L80 0C56-78-56-78-80 0Z"/></clipPath>
+    </defs>
+    <rect class="sky sky0" width="1200" height="480" fill="url(#g0)"/>
+    <rect class="sky sky1" width="1200" height="480" fill="url(#g1)"/>
+    <rect class="sky sky2" width="1200" height="480" fill="url(#g2)"/>
+    <rect class="sky sky3" width="1200" height="480" fill="url(#g3)"/>
+    <rect class="sky sky4" width="1200" height="480" fill="url(#g4)"/>
+    <g id="far"></g>
+    <g transform="translate(1040 436)">
+      <polygon class="beam" points="0,-404 -700,-470 -700,-350" fill="url(#beamg)"/>
+      <use href="#tpath" fill="url(#gold)"/>
+      <g clip-path="url(#tclip)"><rect x="-130" y="-410" width="260" height="410" fill="url(#lat)"/><rect x="0" y="-410" width="130" height="410" fill="#5a2410" fill-opacity=".22"/></g>
+      <rect x="-76" y="-129" width="152" height="11" rx="2" fill="#c98b3e"/><rect x="-76" y="-129" width="152" height="3" fill="#ffe7a8"/>
+      <rect x="-41" y="-237" width="82" height="9" rx="2" fill="#c98b3e"/><rect x="-41" y="-237" width="82" height="2.5" fill="#ffe7a8"/>
+      <rect x="-8" y="-404" width="16" height="11" rx="2" fill="#e8b665"/>
+      <path d="M0-404V-436" stroke="#e8b665" stroke-width="3"/>
+      <g id="spks"></g>
+    </g>
+    <g id="near"></g>
+    <rect y="436" width="1200" height="44" fill="url(#river)"/>
+    <g id="shim" stroke="#f0c46a" stroke-linecap="round" stroke-opacity=".5"></g>
+  </svg>
+  <div class="snow" id="snow"></div>
+  <div class="htxt">
+    <h1>Paris<br><em>à deux</em></h1>
+    <p><span id="daysub">Per Nicole, e per noi due · 5–8 dicembre 2026</span></p>
+    <div class="pill" role="status"><b></b><span id="cd">Partenza a breve</span></div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Giorni del viaggio">
+  <div class="tabrow" role="tablist" id="tabs"><i class="ind" id="ind"></i></div>
+</nav>
+
+<main id="panels"></main>
+
+<footer><span class="serif">Je t'aime, Paris</span>Orari, prezzi, indirizzi e mercatini verificati il 24 novembre 2026. Ricontrollate i siti ufficiali qualche giorno prima.</footer>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" aria-hidden="true">
+  <div class="grab"></div>
+  <h3 id="shT">Tappa</h3>
+  <p class="addr" id="shA"></p>
+  <div class="seg" id="seg"><button id="mT" aria-pressed="true">Con i mezzi</button><button id="mW" aria-pressed="false">A piedi</button></div>
+  <a class="opt" id="oG" target="_blank" rel="noopener"><span class="ic" style="background:#1a73e8"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span><span><b>Google Maps</b><small id="oGs">Percorso con metro e RER</small></span></a>
+  <a class="opt" id="oW" target="_blank" rel="noopener"><span class="ic" style="background:#33ccff"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v6h-2v2h-2v-2H9v2H7v-2H5zm2.5 1.5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm9 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM7.3 10h9.4l-1-3H8.3z"/></svg></span><span><b>Waze</b><small>In taxi o in auto</small></span></a>
+  <a class="opt" id="oA" target="_blank" rel="noopener"><span class="ic" style="background:#2a0e18"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2 4 21l8-4 8 4z"/></svg></span><span><b>Apple Mappe</b><small>Per iPhone</small></span></a>
+  <button class="btn2" id="cpy" style="width:100%;margin-top:4px">Copia indirizzo</button>
+</div>
+<div class="dp" id="dp" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Racconto"><div class="dp-bar"><button class="dp-back" aria-label="Indietro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Indietro</button><i class="dp-prog" id="dpProg"></i></div><div class="dp-in" id="dpIn"></div></div>
+<div class="pm" id="pm" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Biglietto"><div class="pc" id="pc"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="deep.js"></script>
+<button class="fab hide" id="fab" aria-label="Portami in hotel"></button>
+<script>
+{
+const L={1:['#FFCD00','#1d1d1b'],2:['#003CA6','#fff'],4:['#BE418D','#fff'],6:['#6ECA97','#1d1d1b'],8:['#E19BDF','#1d1d1b'],9:['#B6BD00','#1d1d1b'],12:['#007852','#fff'],14:['#62259D','#fff'],C:['#F3D311','#1d1d1b']};
+const HOTEL='Mercure Paris Alesia, 185 Boulevard Brune, 75014 Paris';
+const ORLY='Aéroport de Paris-Orly';
+const PO='Porte d\'Orléans';
+const HOME='Quartiere Leonessa 31, Brescia';
+const PAM='PAM Parcheggio Aeroporto Malpensa, Via Don Andrea Sacconago 2, 21010 Vizzola Ticino VA';
+const MXP='Aeroporto di Milano Malpensa Terminal 1';
+
+const DAYS=[
+{id:'sab',d:5,wd:'Sab',name:'Sabato 5 dicembre',title:'Partenza e due pomeriggi a scelta',sky:0,variants:[['a','Rive Gauche','Luxembourg, Saint-Sulpice e Saint-Germain. Più calmo e vicino alla cena. Se poi avete energie, Moulin Rouge di notte.'],['b','Pigalle e Moulin Rouge','Moulin Rouge, la casa dei romantici, rue des Martyrs e i passaggi coperti. Più strada, più luci.']],rise:'8:25',set:'16:54',
+story:['Dormite sopra un\'altra Parigi','Sotto il 14° arrondissement corrono chilometri di antiche cave di calcare: da qui sotto è uscita la pietra di tanti palazzi di Parigi. Quando a fine Settecento le cave diventarono instabili, ci trasferirono le ossa dei cimiteri della città. Sono le Catacombe: i resti di circa sei milioni di parigini, a tre fermate di metro dall\'hotel (Denfert-Rochereau).'],
+stops:[
+{t:'06:30',title:'Partenza da casa',place:PAM,tags:[['','Circa 1h40 · 150 km'],['','Margine nebbia incluso']],text:'Da Quartiere Leonessa: A4 verso Milano, poi A8 e SS336 verso Malpensa. A dicembre la nebbia in pianura è di casa: con questa partenza avete già 20 minuti di margine. Aprite Waze qui sotto, vi porta dritti al parcheggio.',fact:'Brescia è la «Leonessa d\'Italia» per le Dieci giornate del 1849, quando la città resistette agli austriaci. E il vostro quartiere, nato negli anni Trenta, all\'inizio si chiamava «Littorio»: fu il primo dei cinque villaggi sorti nella zona tra Porta Cremona e via Volta.'},
+{t:'08:15',e:'08:35',title:'Parcheggio PAM Malpensa',place:PAM,wallet:'park',tags:[['book','Codice D4MHFX'],['','Prenotato dalle 08:30']],text:'Mostrate il codice D4MHFX al check-in del parcheggio. La navetta gratuita è sempre attiva e vi lascia al Terminal 1 in pochi minuti. Se arrivate molto prima delle 8:30 chiamate: +39 0331 231422.',fact:'Malpensa era una brughiera di cascine. Nel 1910 Gianni Caproni scelse proprio la Cascina Malpensa per costruire e collaudare i suoi primi aeroplani: l\'aeroporto è nato così, da un hangar in mezzo ai campi.'},
+{t:'08:45',e:'10:30',title:'Terminal 1 e decollo',place:MXP,tags:[['book','Transavia 10:30 → Orly 12:05']],text:'Transavia parte dal Terminal 1. Il check-in online apre il 4 dicembre: con le carte d\'imbarco sul telefono, se avete solo bagaglio a mano andate dritti ai controlli. Al gate entro le 10:00.',fact:'Sedetevi a sinistra: con il cielo limpido, dopo il decollo il Monte Rosa e le Alpi scorrono proprio da quel lato.'},
+{t:'12:05',title:'Atterraggio a Paris-Orly',place:ORLY,tags:[['book','Volo Transavia da Malpensa']],text:'Sbarco e bagagli. Comprate due biglietti Paris Région ↔ Aéroports (14 € a testa) sull\'app Bonjour RATP o in stazione: il Navigo Jour qui non vale. Scendete a Porte d\'Orléans, non ad Alésia: l\'hotel è a 2 minuti a piedi.',route:[['14','Châtelet'],['4',PO]],fact:'La Métro 14 non ha conducente: è completamente automatica dal 1998. Salite sul primo vagone e mettetevi davanti alla grande vetrata frontale: vedrete il tunnel corrervi incontro come sulle montagne russe. Da giugno 2024 arriva fino a Orly, e il centro di Parigi è a meno di 40 minuti.'},
+{t:'13:45',e:'14:50',deep:'quattordici',title:'Mercure Paris Alésia',place:HOTEL,tags:[['','Check-in dalle 14:00']],text:'Se la camera non è pronta lasciate le valigie, poi pranzo veloce in zona. Uscite verso le 14:55, qualunque piano scegliate.',fact:'Alésia ricorda l\'assedio di Alesia del 52 a.C., quando Cesare sconfisse Vercingetorige. La strada prese questo nome nel 1864, sotto Napoleone III, così appassionato di storia gallica da finanziare di tasca sua gli scavi del campo di battaglia in Borgogna.'},
+{t:'15:15',e:'16:20',v:'a',deep:'luxembourg',title:'Jardin du Luxembourg',place:'Jardin du Luxembourg, Paris',tags:[['','Chiude alle 16:30 a dicembre'],['','Gratis']],text:'Entrate dal lato di Montparnasse e attraversatelo verso nord: la Fontaine Médicis, il palazzo, le sedie verdi in ferro. Se piove: le Ninfee di Monet al Musée de l\'Orangerie, aperto fino alle 18 (ultimo ingresso 17:15). Prenotate una fascia oraria su billetterie.musee-orangerie.fr, 12,50 €.',route:[['4','Vavin, diretta · 10 min'],['w','8 min a piedi']],fact:'Il palazzo lo volle Maria de\' Medici, regina di Francia e fiorentina, che aveva nostalgia di Palazzo Pitti: chiese agli architetti di ispirarsi a quello. Oggi ci siede il Senato. Nel giardino, verso rue Guynemer, c\'è una piccola Statua della Libertà di Bartholdi. E Hemingway, in Festa mobile, racconta che da giovane e squattrinato acchiappava qui i piccioni per cena.'},
+{t:'16:30',e:'17:00',v:'a',deep:'sulpice',title:'Saint-Sulpice',place:'Église Saint-Sulpice, Paris',tags:[['','Ingresso gratuito']],text:'Cinque minuti a piedi dal giardino. Nella prima cappella a destra ci sono gli affreschi di Delacroix, nel transetto cercate la linea di ottone sul pavimento.',route:[['w','5 min a piedi dal Luxembourg']],fact:'La linea di ottone è uno gnomone del Settecento: un raggio di sole entra da un foro nella vetrata, scorre sul pavimento e al solstizio d\'inverno, a mezzogiorno, sale sull\'obelisco di marmo. Serviva a calcolare la data della Pasqua. Il Codice da Vinci l\'ha resa famosa come «Linea della Rosa», tanto che la chiesa ha appeso un cartello per smentirlo. Guardate anche le torri: non sono uguali, quella a sud non è mai stata finita.'},
+{t:'17:05',e:'18:05',v:'a',deep:'stgermain',title:'Il Saint-Germain nascosto',place:'Place de Furstemberg, 75006 Paris',tags:[['','Dall\'itinerario del vostro amico']],text:'Rue de l\'Abbaye, la minuscola Place de Furstemberg, rue de Buci con le vetrine di Natale, poi il passaggio acciottolato della Cour du Commerce Saint-André, dove si affaccia il retro del Procope.',route:[['w','10 min a piedi da Saint-Sulpice']],fact:'Place de Furstemberg è forse la piazza più romantica di Parigi: quattro paulownie e un solo lampione a cinque globi. Delacroix ci visse e ci dipinse fino alla morte, oggi la sua casa è un piccolo museo. Il Procope, aperto nel 1686, è il caffè più antico della città: si racconta che il giovane Bonaparte ci lasciò il suo bicorno in pegno per un conto non pagato, e il cappello è ancora esposto.'},
+{t:'18:15',e:'19:40',v:'a',deep:'flore',title:'Café de Flore e Deux Magots',place:'Café de Flore, 172 Boulevard Saint-Germain, Paris',text:'Il gran finale del pomeriggio: un chocolat chaud al Flore o ai Deux Magots, poi le vetrine natalizie di boulevard Saint-Germain.',route:[['w','5 min a piedi dalla Cour du Commerce']],fact:'Les Deux Magots deve il nome alle due statuette cinesi, i «magots», che vegliano ancora sulla sala. Al Café de Flore, durante l\'occupazione, Sartre e Simone de Beauvoir scrivevano per ore perché lì c\'era una stufa accesa. Il campanile della chiesa di fronte ha circa mille anni.'},
+{t:'15:30',e:'16:05',v:'b',deep:'moulinrouge',title:'Moulin Rouge e boulevard de Clichy',place:'Moulin Rouge, 82 Boulevard de Clichy, Paris',tags:[['','Foto da fuori · gratis']],text:'Dall\'hotel circa 35 minuti: Métro 4 fino a Montparnasse e Métro 12 diretta fino a Pigalle. Poi sette minuti a piedi sul boulevard, tra le insegne dei vecchi cabaret, fino alle pale rosse di Place Blanche.',route:[['4','Montparnasse-Bienvenüe'],['12','Pigalle'],['w','7 min a piedi']],fact:'Toulouse-Lautrec aveva qui il suo tavolo fisso e disegnava le ballerine mentre danzavano. Il suo manifesto con La Goulue, la regina del cancan, cambiò per sempre la grafica pubblicitaria.'},
+{t:'16:15',e:'17:15',v:'b',deep:'vieromantique',title:'Musée de la Vie romantique',place:'Musée de la Vie romantique, 16 Rue Chaptal, 75009 Paris',tags:[['','Gratis'],['','Aperto fino alle 18']],text:'Dieci minuti a piedi scendendo nella Nouvelle Athènes. Una casa d\'artista in fondo a un vicolo alberato, un giardino di rose e una serra dove si prende il tè. Con un nome così, è il museo giusto per voi due.',route:[['w','10 min a piedi dal Moulin Rouge']],fact:'Qui il pittore Ary Scheffer riceveva Chopin, George Sand, Delacroix e Liszt. Il museo ha riaperto il 14 febbraio 2026, giorno di San Valentino, dopo diciassette mesi di lavori.'},
+{t:'17:20',e:'18:00',v:'b',deep:'martyrs',title:'Rue des Martyrs',place:'Rue des Martyrs, 75009 Paris',tags:[['','Pasticcerie e luci di Natale']],text:'Cinque minuti fino a rue des Martyrs, poi giù in discesa verso Notre-Dame-de-Lorette, tra fromageries, fioristi e pasticcerie. Un dolce da mangiare camminando è obbligatorio.',route:[['w','5 min a piedi dal museo']],fact:'Montmartre vorrebbe dire «monte dei martiri»: secondo la leggenda, da questa strada passò san Dionigi, portato a morire sulla collina.'},
+{t:'18:10',e:'19:20',v:'b',deep:'passages',title:'I passaggi coperti',place:'Passage Jouffroy, 10 Boulevard Montmartre, 75009 Paris',tags:[['','Dall\'itinerario del vostro amico'],['','Perfetti se piove']],text:'Verdeau, Jouffroy e Panoramas, uno dietro l\'altro: gallerie dell\'Ottocento con pavimenti a mosaico, librai antiquari, giocattoli e piccole vetrine illuminate.',route:[['w','12 min a piedi da Notre-Dame-de-Lorette']],fact:'Nel 1817, nel Passage des Panoramas, Parigi provò per la prima volta l\'illuminazione pubblica a gas.'},
+{t:'20:00',deep:'fondus',title:'Cena: Les Fondus de la Raclette',place:'Les Fondus de la Raclette, 209 Boulevard Raspail, 75014 Paris',tags:[['todo','Prenotate: è sabato sera']],text:'L\'indirizzo giusto della sede nel 14° è 209 boulevard Raspail, non avenue du Maine. Sta sulla Métro 4: con il piano A la prendete a Saint-Germain-des-Prés, con il piano B a Strasbourg–Saint-Denis, dieci minuti a piedi dai passaggi.',route:[['4','Vavin · da Saint-Germain (A) o Strasbourg–Saint-Denis (B)']],fact:'«Raclette» viene dal francese racler, raschiare: i pastori del Vallese scioglievano la forma vicino al fuoco e raschiavano lo strato fuso sul pane. E «fondus» è un gioco di parole: vuol dire sia «fusi» sia «pazzi per».'},
+{t:'22:00',v:'a',deep:'moulinrouge',title:'Extra: il Moulin Rouge di notte',place:'Moulin Rouge, 82 Boulevard de Clichy, Paris',tags:[['','Facoltativo'],['','Decidete dopo cena']],text:'Se dopo cena avete ancora energie, le pale accese di notte sono un\'altra cosa. Sono circa 35 minuti per andare e altrettanti per tornare, dopo una giornata di viaggio: decidete lì, in base alla stanchezza. Domattina ci passate davanti comunque.',route:[['4','Barbès-Rochechouart'],['2','Blanche']],fact:'Aprì nel 1889, lo stesso anno della Torre Eiffel. Nel giardino c\'era un enorme elefante di stucco con un piccolo palco nella pancia. Nell\'aprile 2024 le pale sono crollate in piena notte: a luglio erano già di nuovo al loro posto, in tempo per le Olimpiadi.'}
+],back:[['4',PO+', da Vavin']],backNote:'Circa 12 minuti, diretta, nessun cambio.'},
+{id:'dom',d:6,wd:'Dom',name:'Domenica 6 dicembre',title:'Montmartre, Torre Eiffel e cena di compleanno',sky:1,bday:1,rise:'8:26',set:'16:53',
+story:['La Torre che doveva sparire','Nel 1887 un gruppo di artisti firmò una protesta contro questa torre «inutile e mostruosa». Si racconta che Guy de Maupassant pranzasse spesso nel suo ristorante, perché era l\'unico posto di Parigi da cui non la vedeva. Il permesso valeva vent\'anni; Eiffel la salvò rendendola utile, con esperimenti scientifici e un\'antenna radio che nella Grande Guerra intercettava i messaggi nemici.'],
+stops:[
+{t:'09:00',title:'Verso Montmartre',place:'Abbesses, Paris',text:'La 12 non passa da Châtelet: il cambio giusto è a Montparnasse.',route:[['4','Montparnasse-Bienvenüe'],['12','Abbesses']],fact:'Abbesses è la stazione più profonda della rete, circa 36 metri: prendete l\'ascensore, oppure le scale a chiocciola tutte dipinte. Il suo ingresso in vetro e ferro di Hector Guimard è uno dei due soli originali con la tettoia rimasti a Parigi.'},
+{t:'09:45',deep:'mur',title:'Le Mur des je t\'aime',place:'Le Mur des je t\'aime, Square Jehan Rictus, Paris',tags:[['','Gratis']],text:'A due passi dalla metro, nel piccolo Square Jehan Rictus. Il posto per il primo bacio della giornata.',fact:'612 piastrelle di lava smaltata con «ti amo» scritto in centinaia di lingue. Le macchie rosse sparse qua e là sono i pezzi di un cuore spezzato. Sfida: chi trova per primo il «ti amo» in italiano sceglie il pranzo.'},
+{t:'10:15',deep:'maisonrose',title:'La Maison Rose e i vicoli',place:'La Maison Rose, 2 Rue de l\'Abreuvoir, Paris',text:'Rue de l\'Abreuvoir e rue des Saules: le strade da cartolina, ancora quiete al mattino.',fact:'A pochi passi dalla casetta rosa c\'è una vera vigna, il Clos Montmartre, che ogni ottobre festeggia la vendemmia. Le poche bottiglie prodotte vanno all\'asta per beneficenza. Utrillo dipinse la Maison Rose così tante volte da renderla famosa.'},
+{t:'10:45',deep:'sacrecoeur',title:'Place du Tertre e Sacro Cuore',place:'Basilique du Sacré-Cœur de Montmartre, Paris',tags:[['','Ingresso gratuito']],text:'I pittori in piazza, poi la basilica e la vista su tutta Parigi dalla scalinata. È domenica: dentro ci saranno le messe, visitate in silenzio.',fact:'La basilica resta bianca da sola: la pietra di Château-Landon, quando piove, rilascia calcite che la sbianca. Nel campanile c\'è la Savoyarde, una campana di circa 19 tonnellate. E fino al 1860 Montmartre era un paese a sé, fuori da Parigi.'},
+{t:'11:45',deep:'lepic',title:'Rue Lepic e il Moulin Rouge',place:'Café des Deux Moulins, 15 Rue Lepic, Paris',text:'Scendendo verso boulevard de Clichy, foto al Moulin Rouge dall\'esterno.',fact:'Al numero 15 di rue Lepic c\'è il Café des Deux Moulins, quello dove lavora Amélie nel film. È ancora un caffè vero: un espresso al bancone vale come tappa.'},
+{t:'12:30',e:'14:00',title:'Pranzo a Montmartre',place:'Montmartre, Paris',text:'Con calma: oggi il pomeriggio è più corto. Cercate la formule déjeuner a prezzo fisso.',fact:'In Francia l\'acqua del rubinetto al ristorante è gratis: basta chiedere «une carafe d\'eau, s\'il vous plaît». Anche il pane, di solito, arriva senza costi.'},
+{t:'14:30',e:'15:45',deep:'arc',title:'Arco di Trionfo',place:'Arc de Triomphe, Place Charles de Gaulle, Paris',tags:[['','Terrazza facoltativa, meglio prenotare']],text:'Métro 2 diretta da Blanche, circa 15 minuti. Gli Champs-Élysées li lasciamo a lunedì sera: le luminarie si accendono solo dalle 17 e il mercatino è all\'altro capo del viale.',route:[['2','Charles de Gaulle–Étoile, da Blanche']],fact:'Nel 1919 il pilota Charles Godefroy passò in volo con il suo biplano dentro l\'Arco di Trionfo, per rendere omaggio agli aviatori della guerra. Dalla terrazza, 284 gradini più su, si vedono le 12 avenue che formano la «stella». E ogni sera alle 18:30, dal 1923, si ravviva la fiamma del Milite Ignoto.'},
+{t:'16:00',e:'17:05',deep:'trocadero',title:'Trocadéro e Torre Eiffel',place:'Place du Trocadéro, Paris',text:'Il sole tramonta alle 16:53 e alle 17:00 c\'è il primo scintillio della sera: guardatelo dalla terrazza del Trocadéro. Poi giù per i giardini e attraverso il Pont d\'Iéna: il molo è sotto la Torre, 10 minuti.',route:[['6','Trocadéro, da Charles de Gaulle–Étoile'],['w','o a piedi per avenue Kléber · 15 min']],fact:'D\'estate la Torre si allunga fino a circa 15 cm per il calore, d\'inverno si ritira. Viene ridipinta circa ogni sette anni con tre tonalità di marrone, più scura in basso e più chiara in alto, perché da terra sembri di un colore solo. Lo scintillio dura 5 minuti, allo scoccare di ogni ora dopo il tramonto.'},
+{t:'17:30',e:'18:30',deep:'croisiere',title:'Crociera all\'ora blu',place:'Bateaux Parisiens, Port de la Bourdonnais, 75007 Paris',tags:[['todo','Biglietti online · partenza 17:30 circa']],text:'Il cielo è ancora blu e la città si accende mentre navigate. Nel weekend le partenze sono ogni 30–40 minuti: prendete quella tra le 17:30 e le 17:40, e presentatevi al molo un quarto d\'ora prima.',fact:'Contate i ponti: a Parigi sono 37. Il più antico si chiama Pont Neuf, «ponte nuovo», ed è del 1607. Verso ovest, in fondo all\'Île aux Cygnes, una piccola Statua della Libertà guarda verso New York.'},
+{t:'18:40',e:'19:45',title:'In hotel a cambiarsi',place:HOTEL,tags:[['','Mezz\'ora per prepararsi']],text:'Dal molo a piedi fino a Bir-Hakeim, poi Métro 6 fino a Denfert-Rochereau e Métro 4 fino a Porte d\'Orléans: in hotel verso le 19:15. Avete una mezz\'ora buona per doccia e vestiti della festa.',route:[['w','Bir-Hakeim · 8 min'],['6','Denfert-Rochereau'],['4',PO]]},
+{t:'19:50',title:'In taxi verso l\'Alma',place:'Les Romantiques, 5 Place de l\'Alma, 75008 Paris',tags:[['','Circa 20–25 min']],text:'Stasera niente metro: un taxi o un Uber dalla porta dell\'hotel al ristorante, circa 20–25 minuti la domenica sera. Chiamatelo verso le 19:40 dall\'app G7 o Uber. In alternativa, Métro 4 fino a Saint-Michel e RER C fino a Pont de l\'Alma, circa 35 minuti.'},
+{t:'20:30',deep:'romantiques',title:'Cena di compleanno: Les Romantiques',place:'Les Romantiques, 5 Place de l\'Alma, 75008 Paris',wallet:'dinner',tags:[['book','Prenotato 20:30'],['','Google 4,8 · cucina francese']],text:'Soffitti dipinti, legni intagliati e cucina francese classica. Se tardate chiamate il +33 1 49 53 94 79.',fact:'Il 6 dicembre in Francia è la festa di Saint-Nicolas: in Alsazia e in Lorena i bambini ricevono pan di zenzero e mandarini, e le città fanno sfilare il santo con il suo asinello. Nicole è il femminile di Nicolas: stasera, a Parigi, è doppiamente la sua festa. E «Alma» è un fiume della Crimea: piazza e ponte ricordano la battaglia del 1854, vinta da francesi e inglesi.'},
+{t:'22:00',title:'Dopo cena: lo scintillio dall\'Alma',place:'Pont de l\'Alma, Paris',tags:[['','Facoltativo']],text:'Uscendo, due minuti a piedi fino al Pont de l\'Alma: alle 22:00 e alle 23:00 la Torre scintilla di nuovo, riflessa nella Senna. Il modo giusto per chiudere il compleanno.',fact:'Al pilone del ponte c\'è la statua dello Zuavo: i parigini la usano per misurare le piene, nel 1910 l\'acqua gli arrivò quasi al mento. Sulla riva destra, la Flamme de la Liberté è una copia a grandezza naturale della fiaccola della Statua della Libertà, dono del 1989.'}
+],back:[['C','Saint-Michel Notre-Dame, da Pont de l\'Alma'],['4',PO]],backNote:'Circa 35 minuti con RER C e Métro 4. In taxi circa 20 minuti.'},
+{id:'lun',d:7,wd:'Lun',name:'Lunedì 7 dicembre',title:'Opéra, Louvre e i due mercatini',sky:2,rise:'8:27',set:'16:53',
+story:['Il Louvre era una fortezza','Prima del museo e prima della reggia c\'era un castello medievale, voluto da Filippo Augusto intorno al 1190 per difendere Parigi. Le sue fondamenta esistono ancora: nell\'ala Sully, al livello sotterraneo, si cammina dentro il fossato del Louvre medievale. È proprio sulla strada per la Venere di Milo.'],
+stops:[
+{t:'09:10',title:'Verso l\'Opéra',place:'Opéra, Paris',text:'Circa 35–40 minuti dall\'hotel. La 9 non ferma a Opéra: cambiate sulla 8.',route:[['4','Strasbourg–Saint-Denis'],['8','Opéra']]},
+{t:'10:00',e:'11:00',deep:'garnier',title:'Palais Garnier',place:'Palais Garnier, Place de l\'Opéra, Paris',tags:[['todo','Biglietto orario online per le 10:00']],text:'Apre alle 10:00 e solo la prenotazione online garantisce l\'ingresso. La sala con il soffitto di Chagall chiude spesso per le prove, senza preavviso: la scalinata e il Grand Foyer valgono comunque la visita.',fact:'Sotto il teatro c\'è davvero un «lago»: una cisterna costruita per stabilizzare le fondamenta, che ha ispirato Il fantasma dell\'Opera. I pompieri di Parigi ci si allenano ancora. Sul tetto vivono delle api, e il miele dell\'Opéra si compra nel negozio.'},
+{t:'11:00',e:'12:00',deep:'lafayette',title:'Galeries Lafayette',place:'Galeries Lafayette Haussmann, 40 Boulevard Haussmann, Paris',text:'Vetrine animate e l\'albero gigante sotto la cupola. Salite sulla terrazza: è gratuita e guarda dritto sull\'Opéra. Il Printemps è accanto, ma un\'ora basta per uno dei due.',fact:'Nel gennaio 1919 l\'aviatore Jules Védrines atterrò con un biplano sul tetto delle Galeries Lafayette, per vincere un premio di 25.000 franchi. La cupola di vetro è del 1912.'},
+{t:'12:15',e:'12:50',deep:'palaisroyal',title:'Pranzo veloce al Palais-Royal',place:'Jardin du Palais-Royal, Paris',text:'Pranzo rapido tra Palais-Royal e Louvre: 35 minuti, non di più.',route:[['w','A piedi lungo avenue de l\'Opéra · 15 min']],fact:'Nel cortile ci sono le colonne a righe di Daniel Buren, del 1986: sono circa 260 e all\'epoca fecero scandalo. Oggi i visitatori ci lanciano sopra monetine, come in una fontana dei desideri.'},
+{t:'13:00',e:'17:00',deep:'louvre',title:'Musée du Louvre',place:'Pyramide du Louvre, Paris',wallet:'louvre',tags:[['book','Ingresso 13:30 · biglietti nel Wallet'],['','2 audioguide']],text:'Alla Piramide alle 13:00 per i controlli, o dal Carrousel se c\'è fila. Tenete pronti i QR e un documento: quello di Nicole è un biglietto 18–25 anni gratuito. Le audioguide si ritirano al livello -1, sotto la Piramide. Percorso mirato: ala Denon (Gioconda, Nike di Samotracia, Le nozze di Cana) e ala Sully (Venere di Milo, antichità egizie).',fact:'Nel 1911 la Gioconda fu rubata da Vincenzo Peruggia, un vetraio italiano che aveva lavorato proprio alle teche del museo: voleva riportarla in Italia. Per due anni la gente fece la fila per guardare il muro vuoto. Fu ritrovata a Firenze nel 1913. Poi giratevi: Le nozze di Cana, il quadro più grande del museo, ha Veronese in persona tra i musicisti.'},
+{t:'17:00',e:'18:00',deep:'tuileries',title:'La Magie de Noël alle Tuileries',place:'Jardin des Tuileries, Paris',tags:[['','Fino al 3 gennaio 2027']],text:'Uscite dal Louvre e attraversate il giardino verso Place de la Concorde: chalet in legno, vin brulé e la grande ruota panoramica.',route:[['w','A piedi nel giardino']],fact:'«Tuileries» viene da tuiles, tegole: qui c\'erano le fornaci che le cuocevano, prima che Caterina de\' Medici ci facesse costruire un palazzo nel 1564. Il palazzo bruciò nel 1871, il giardino è rimasto. A due passi c\'è il Pont des Arts: nel 2015 ne tolsero i lucchetti dell\'amore, circa 45 tonnellate.'},
+{t:'18:00',e:'19:00',deep:'champs',title:'Mercatino degli Champs-Élysées',place:'Marché de Noël des Champs-Élysées, Avenue des Champs-Élysées, Paris',tags:[['','Fino alle 22:00']],text:'Attraversate Place de la Concorde e siete già dentro: circa 200 chalet lungo i giardini, fino al Rond-Point, sotto le luminarie accese. Sono 700–800 metri, un\'ora a passo lento.',route:[['w','5–10 min a piedi dalle Tuileries']],fact:'Attraversando la Concorde passate accanto all\'obelisco di Luxor: ha più di 3.000 anni, arrivò dall\'Egitto nel 1833 e la punta dorata gli è stata aggiunta solo nel 1998. E il mercatino sugli Champs torna quest\'anno dopo quasi dieci anni: nel 2018 si era trasferito proprio alle Tuileries.'},
+{t:'19:30',deep:'chartier',title:'Cena in un bouillon',place:'Bouillon Chartier, 7 Rue du Faubourg Montmartre, Paris',text:'Dal Rond-Point la Métro 9 porta diretti sia a Chartier (Grands Boulevards) sia a Bouillon République (République). Mettete in conto un po\' di fila.',route:[['9','Grands Boulevards o République, da Franklin D. Roosevelt']],fact:'I bouillon erano le mense operaie dell\'Ottocento, dove un brodo di manzo costava pochi centesimi. Da Chartier, aperto nel 1896, i camerieri scrivono ancora il conto a penna sulla tovaglia di carta.'}
+],back:[['9','Strasbourg–Saint-Denis'],['4',PO]],backNote:'Circa 40 minuti, un cambio.'},
+{id:'mar',d:8,wd:'Mar',name:'Martedì 8 dicembre',title:'Île de la Cité e ritorno a casa',sky:3,rise:'8:28',set:'16:53',
+story:['Il punto da cui si misura la Francia','Davanti a Notre-Dame, sul selciato, c\'è una piccola stella di bronzo: il Point Zéro. Da lì si calcolano le distanze stradali tra Parigi e il resto della Francia, e si dice che chi ci mette il piede sopra tornerà a Parigi. Cercatela insieme prima di entrare, se i lavori sul sagrato la lasciano visibile.'],
+stops:[
+{t:'07:45',e:'08:25',title:'Colazione e check-out',place:HOTEL,text:'Check-out e deposito bagagli (confermatelo con l\'hotel). Partire mezz\'ora prima vi regala una Notre-Dame senza fretta.',fact:'Trucco da boulangerie: in molte botteghe parigine il croissant dritto è au beurre, tutto burro, quello a mezzaluna è ordinaire. Guardate la forma prima di ordinare.'},
+{t:'08:50',e:'09:40',deep:'notredame',title:'Notre-Dame de Paris',place:'Cathédrale Notre-Dame de Paris',tags:[['','Gratis · apre alle 7:45'],['','Fascia oraria prenotabile 48h prima']],text:'L\'8 dicembre è la festa dell\'Immacolata: possono esserci celebrazioni e qualche zona riservata al culto. Uscite alle 9:40: la Sainte-Chapelle è a 5 minuti.',route:[['4','Cité, diretta · circa 25 min']],fact:'Ha riaperto proprio l\'8 dicembre 2024, giorno dell\'Immacolata: ci entrate nel suo secondo compleanno. Il nuovo gallo sulla guglia, con le ali a forma di fiamma, custodisce reliquie e una pergamena con i nomi di circa 2.000 persone che hanno ricostruito la cattedrale. E le api sul tetto della sacrestia sono sopravvissute all\'incendio.'},
+{t:'09:45',e:'11:00',deep:'saintechapelle',title:'Sainte-Chapelle',place:'Sainte-Chapelle, 10 Boulevard du Palais, Paris',wallet:'sc',tags:[['book','Ingresso 10:00 · biglietti nel Wallet'],['todo','Documento obbligatorio']],text:'In fila alle 9:45: i controlli sono quelli del Palazzo di Giustizia. All\'ingresso chiedono carta d\'identità o passaporto, e per il biglietto gratuito di Nicole la prova dell\'età. Salite subito alla cappella alta.',fact:'Luigi IX pagò la Corona di Spine 135.000 lire: più di tre volte il costo dell\'intera cappella, costruita apposta per custodirla. Le vetrate raccontano 1.113 scene della Bibbia, e circa due terzi del vetro è ancora quello del Duecento.'},
+{t:'11:15',deep:'viviani',title:'Lungosenna e Square René-Viviani',place:'Square René-Viviani, Paris',text:'Tra i bouquinistes e il mercatino natalizio di Notre-Dame nello square.',fact:'Nello square c\'è l\'albero più vecchio di Parigi: una robinia piantata nel 1601 da Jean Robin, il botanico che le ha dato il nome. Si regge su stampelle di cemento. Poco più in là, oltre la Senna, c\'è l\'Hôtel de Ville dove Doisneau scattò Il bacio nel 1950: era una scena posata, con due giovani attori.'},
+{t:'11:50',deep:'shakespeare',title:'Shakespeare and Company',place:'Shakespeare and Company, 37 Rue de la Bûcherie, Paris',text:'La libreria più amata di Parigi, di fronte a Notre-Dame.',fact:'Il fondatore George Whitman ha ospitato circa 30.000 viaggiatori a dormire tra gli scaffali. In cambio chiedeva tre cose: dare una mano in negozio, leggere un libro al giorno e scrivere un\'autobiografia di una pagina.'},
+{t:'12:30',e:'13:50',deep:'latin',title:'Pranzo nel Quartiere Latino',place:'Quartier Latin, Paris',text:'Approfittate delle formule déjeuner a prezzo fisso.',fact:'Si chiama Quartiere Latino perché qui, attorno alla Sorbona, si parlava latino: è stata la lingua dell\'università fino alla Rivoluzione.'},
+{t:'14:00',e:'14:55',title:'Ritiro bagagli',place:HOTEL,text:'Rientro in hotel e valigie.',route:[['4',PO+', da Saint-Michel o Odéon']]},
+{t:'15:00',title:'Verso Orly',place:ORLY,tags:[['','14 € a testa']],text:'Circa 50 minuti. Alternativa che va verso sud senza tornare in centro: Métro 4 fino a Denfert-Rochereau, RER B fino ad Antony e Orlyval (stesso biglietto).',route:[['4','Châtelet'],['14','Aéroport d\'Orly']]},
+{t:'16:00',title:'Orly, e au revoir',place:ORLY,tags:[['book','Volo 18:35 → MXP 20:10']],text:'Controlli e imbarco con due ore e mezza di margine. Transavia, atterraggio a Malpensa alle 20:10.',fact:'Jacques Brel ha dedicato a questo aeroporto una canzone, Orly, su una coppia che si saluta al terminal. Voi invece ripartite insieme: il finale migliore.'},
+{t:'20:10',e:'20:45',title:'Malpensa e navetta',place:PAM,wallet:'park',tags:[['book','Codice D4MHFX'],['','Parcheggio fino alle 21:30']],text:'Appena scesi, mentre aspettate i bagagli, chiamate la navetta PAM: +39 0331 231422 o +39 393 8109947. Vi passa a prendere agli Arrivi del Terminal 1 e vi riporta all\'auto.',fact:'Il volo di ritorno passa quasi sopra il Monte Bianco: sedetevi a destra e, se è sereno, guardate fuori una ventina di minuti prima dell\'atterraggio.'},
+{t:'20:45',title:'Verso casa',place:HOME,tags:[['','Circa 1h40 · a casa verso le 22:30']],text:'SS336, A8 e poi A4 verso Brescia. Fermatevi in autogrill se siete stanchi: il viaggio è finito, la fretta pure.'}
+]}
+];
+
+const CHECK=[
+['c12','Parcheggio PAM Malpensa prenotato · codice D4MHFX',1],
+['c1','Biglietti Louvre (lun 7, 13:30) e Sainte-Chapelle (mar 8, 10:00) salvati nel Wallet',1],
+['c13','Carta d\'identità di entrambi: serve alla Sainte-Chapelle e per i biglietti 18–25 di Nicole'],
+['c9','Prenotare Les Fondus de la Raclette, 209 bd Raspail, sabato ore 20:00'],
+['c11','Les Romantiques, domenica 6 alle 20:30',1],
+['c3','Comprare online la crociera di domenica, partenza 17:30 circa (Bateaux Parisiens), ed eventuale terrazza dell\'Arco'],
+['c14','Domenica alle 19:40: taxi dall\'hotel a Les Romantiques (app G7 o Uber)'],
+['c15','Se sabato piove: fascia oraria all\'Orangerie su billetterie.musee-orangerie.fr'],
+['c10','Palais Garnier: biglietto orario online per lunedì alle 10:00'],
+['c4','Notre-Dame: fascia oraria gratuita per martedì 8, apre 48h prima'],
+['c5','Check-in online Transavia andata (apre il 4/12)'],
+['c6','Check-in online Transavia ritorno (apre il 7/12)'],
+['c7','App Bonjour RATP: lavori weekend su Métro 4 e 14, biglietti caricati'],
+['c8','Confermare con l\'hotel il deposito bagagli di martedì 8']
+];
+const FIX=[
+'Hotel: la fermata più vicina è Porte d\'Orléans (2 minuti), non Alésia (circa 8). Tutti i rientri ora scendono lì.',
+'Les Fondus de la Raclette: al 107 di avenue du Maine non c\'è. La sede nel 14° è al 209 di boulevard Raspail (Vavin, Métro 4), da prenotare.',
+'Champs-Élysées spostati da domenica a lunedì sera, insieme alle Tuileries: le luminarie si accendono dalle 17 e il mercatino è attaccato alle Tuileries.',
+'Sabato: Orsay è esaurito. Al suo posto Jardin du Luxembourg (chiude alle 16:30), Saint-Sulpice e il Saint-Germain nascosto del vostro amico. Il Moulin Rouge resta domenica mattina, sulla strada.',
+'Domenica: crociera alle 17:30, poi in hotel a cambiarsi e taxi per Les Romantiques alle 20:30. Lo scintillio si guarda dopo cena, alle 22:00, dal Pont de l\'Alma.',
+'Sabato: due pomeriggi a scelta, Rive Gauche o Pigalle. Si cambia con un tocco, anche all\'ultimo momento.',
+'Ogni tappa ha il suo racconto: toccate «Leggi la storia» per aprirlo.',
+'Domenica: dopo pranzo Métro 2 diretta da Blanche all\'Arco, poi Trocadéro per il tramonto. Montmartre senza fretta.',
+'Domenica: la Métro 12 non passa da Châtelet. Il cambio ora è a Montparnasse-Bienvenüe.',
+'Lunedì: il Palais Garnier apre alle 10:00, non alle 9:45. La 9 non ferma a Opéra: cambio sulla 8. Il Marais non ci sta insieme all\'Opéra.',
+'Martedì: colazione alle 7:45, Notre-Dame alle 8:50 (apre alle 7:45), così alle 9:45 siete in fila alla Sainte-Chapelle senza correre.',
+'Martedì: partenza per Orly alle 15:00 invece delle 14:45, con comunque due ore e mezza di margine.',
+'Moulin Rouge: la riga isolata del sabato è un extra serale facoltativo; domenica ci passate davanti comunque.',
+'Ogni sera c\'è il rientro in hotel con il tasto Maps, e il pulsante Hotel ricompare appena scorrete verso l\'alto.',
+'Aggiunti il viaggio da Brescia a Malpensa e ritorno, con il parcheggio PAM, e il Wallet con i QR di Louvre e Sainte-Chapelle.'
+];
+
+const store={get(k,d){try{const v=localStorage.getItem('pad-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('pad-'+k,JSON.stringify(v))}catch(e){}}};
+let hearts=store.get('hearts',{});
+let checks=store.get('checks',{});
+let vsel=store.get('vsel',{});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ln=(l,txt)=>l==='w'?`<span class="ln w">${esc(txt)}</span>`:`<span class="ln" style="background:${L[l][0]};color:${L[l][1]}">${l}</span><span>${esc(txt)}</span>`;
+const routeHTML=r=>r.map((x,i)=>(i?'<span class="arr">→</span>':'')+ln(x[0],x[1])).join('');
+const icStar='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>';
+const icChev='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
+const icGo='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 21l8-4 8 4z" transform="rotate(45 12 12)"/></svg>';
+const icHeart='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.4.7 1.6.7 2 0 .7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+const DP=window.DEEP||{};
+const GR={wine:'linear-gradient(150deg,#2a0e18,#6d1f39 55%,#b98a3e)',green:'linear-gradient(150deg,#0f241a,#2f5a3f 55%,#a9b56c)',stone:'linear-gradient(150deg,#26211d,#5c5047 55%,#cdb894)',rose:'linear-gradient(150deg,#3a1022,#a33a5c 55%,#f0a7a0)',night:'linear-gradient(150deg,#0b1030,#24306b 55%,#c69a4a)',red:'linear-gradient(150deg,#2b0710,#9e1530 55%,#f0625a)',gold:'linear-gradient(150deg,#271b07,#7a5a1e 55%,#e6c47c)',blue:'linear-gradient(150deg,#0a1a36,#1f4f8f 55%,#8fc1e8)',violet:'linear-gradient(150deg,#140e3a,#3b2a8c 55%,#d0508a)'};
+const icArr='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const icHotel='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20V5h2v9h6V8h7a3 3 0 0 1 3 3v9h-2v-3H5v3zm5-7a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+const tourDeco='<svg class="deco" width="150" height="190" viewBox="-130 -440 260 440" fill="#fff"><path d="M-120 0C-100-50-80-95-66-120L-34-230C-24-280-16-315-12-340L-5-395L5-395L12-340C16-315 24-280 34-230L66-120C80-95 100-50 120 0L80 0C56-78-56-78-80 0Z"/></svg>';
+
+const tabsEl=$('#tabs');
+const VIEWS=[...DAYS.map(d=>({id:d.id,small:d.wd,big:d.d})),{id:'info',small:'Wallet',big:'✦'}];
+tabsEl.insertAdjacentHTML('beforeend',VIEWS.map(v=>`<button class="tab" role="tab" id="t-${v.id}" aria-controls="p-${v.id}" aria-selected="false"><small>${v.small}</small><span>${v.big==='✦'?'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>':v.big}</span></button>`).join(''));
+
+function dayHTML(D){
+  const lines=[...new Set(D.stops.flatMap(s=>(s.route||[]).map(r=>r[0])).concat((D.back||[]).map(r=>r[0])).filter(x=>x!=='w'))];
+  const fixed=D.stops.filter(s=>(s.tags||[]).some(t=>t[0]==='book'||t[0]==='todo'));
+  return `<div class="dhead rise" style="--i:0"><h2><em>${D.name}</em>${D.title}</h2><div class="sun"><span>Alba <b>~${D.rise}</b></span><span>Tramonto <b>~${D.set}</b></span></div></div>
+  ${D.variants?`<div class="vsw rise" style="--i:1"><small>Due pomeriggi possibili · scegliete voi, anche all'ultimo</small><div class="vseg" role="radiogroup" aria-label="Piano del pomeriggio">${D.variants.map(v=>`<button role="radio" aria-checked="false" data-vv="${v[0]}" data-day="${D.id}"><b>${v[0].toUpperCase()}</b><span><strong>${esc(v[1])}</strong><em>${esc(v[2])}</em></span></button>`).join('')}</div></div>`:''}
+  ${D.bday?`<div class="bday rise" style="--i:0"><div class="bd-hearts" aria-hidden="true">${'<i></i>'.repeat(9)}</div><small>6 dicembre</small><b>Joyeux anniversaire, Nicole</b><span>Una giornata intera a Parigi, e la cena alle 20:30 da Les Romantiques.</span></div>`:''}
+  <div class="grid"><div><div class="stops">${D.stops.map((s,i)=>{const k=D.id+i,on=!!hearts[k];return `<article class="stop rise${on?' done':''}" style="--i:${i+1}" data-k="${k}"${s.v?` data-v="${s.v}"`:''}>
+    <div class="when"><b>${s.show||s.t}</b>${s.e?`<span>→ ${s.e}</span>`:''}</div>
+    <div class="card">${(s.tags||[]).length||s.v?`<div class="tags">${s.v?`<span class="tag vtag">Piano ${s.v.toUpperCase()}</span>`:''}${(s.tags||[]).map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join('')}</div>`:''}
+    <h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
+    ${s.deep&&DP[s.deep]?`<button class="more" data-d="${D.id}" data-i="${i}" style="--g:${GR[DP[s.deep].g]||GR.wine}"><span class="more-t"><small>${esc(DP[s.deep].k)}</small>Leggi la storia</span><span class="more-a">${icArr}</span></button>`:''}
+    ${s.route?`<div class="route">${routeHTML(s.route)}</div>`:''}
+    ${s.fact?`<div class="fact"><button class="fbtn" aria-expanded="false">${icStar}Lo sapevate?${icChev}</button><div class="fwrap"><div><p>${esc(s.fact)}</p></div></div></div>`:''}
+    <div class="acts">${s.wallet?`<button class="wbtn" data-w="${s.wallet}" aria-label="Apri ${esc(WAL[s.wallet].title)}">${wSvg(s.wallet,18)}<span>${WAL[s.wallet].tix?'QR':WAL[s.wallet].code?'Codice':'Pass'}</span></button>`:''}<button class="go" data-d="${D.id}" data-i="${i}">${icGo}Portami lì</button><button class="heart" aria-pressed="${on}" aria-label="Ci siamo stati" data-k="${k}">${icHeart}</button></div>
+    </div></article>`}).join('')}</div>
+    ${D.back?`<div class="back rise" style="--i:${D.stops.length+1}"><div class="bk-h"><b>Rientro in hotel</b><span>${esc(D.backNote||'')}</span></div><div class="route">${routeHTML(D.back)}</div><button class="bk-go go2" data-place="${esc(HOTEL)}" data-title="Rientro al Mercure Paris Alésia">${icHotel}Portami in hotel</button></div>`:''}</div>
+  <aside class="aside"><div class="story rise" style="--i:1">${tourDeco}<small>Il segreto del giorno</small><h4>${esc(D.story[0])}</h4><p>${esc(D.story[1])}</p></div>
+  <div class="box rise" style="--i:2"><h5>Le vostre tappe</h5><p class="mutep" id="pg-${D.id}"></p><div class="prog"><i id="pb-${D.id}"></i></div></div>
+  <div class="box rise" style="--i:3"><h5>Métro di oggi</h5><div class="lines">${lines.map(l=>ln(l,'').replace('<span></span>','')).join('')}</div>${fixed.length?`<h5 style="margin-top:14px">Da non perdere</h5>${fixed.map(s=>`<p class="mutep"><b style="color:var(--ink)">${s.t}</b> · ${esc(s.title)}</p>`).join('')}`:''}</div></aside></div>`;
+}
+
+const WAL={
+park:{kind:'Parcheggio',when:'Sab 5 dic 08:30 → Mar 8 dic 21:30',whenS:'5 → 8 dic',title:'PAM Malpensa',sub:'Scoperto, navetta gratuita per il Terminal 1',g:'linear-gradient(135deg,#1b2a52,#2f4f9b 60%,#5a7fd6)',code:'D4MHFX',codeLabel:'Codice prenotazione · Parkos',place:PAM,placeT:'Parcheggio PAM Malpensa',
+ rows:[['Indirizzo','Via Don Andrea Sacconago 2, Vizzola Ticino (VA)'],['Intestato a','Enrico De Marco'],['Fornitore','PAM Parcheggio Aeroporto Malpensa (paga online)']],
+ tel:[['+39 0331 231422','+390331231422'],['+39 393 8109947','+393938109947']],
+ tips:['Andata: partenza da casa alle 06:30, al parcheggio tra le 08:15 e le 08:30.','Ritorno: chiamate la navetta mentre aspettate i bagagli, vi prende agli Arrivi del Terminal 1.','Il codice serve per il check-in in parcheggio, per il ritiro dell\'auto e per l\'assistenza.']},
+louvre:{kind:'Museo',when:'Lun 7 dic · 13:30',title:'Musée du Louvre',sub:'Collezioni permanenti · 2 ingressi + 2 audioguide',g:'linear-gradient(135deg,#1d1d1b,#3a3226 55%,#a88a4a)',place:'Pyramide du Louvre, Paris',placeT:'Musée du Louvre',pdf:'docs/louvre-biglietti.pdf',
+ tix:[['Enrico De Marco','Ingresso · tariffa intera 22 €','assets/codes/louvre-enrico.png','75126078654016198'],['Nicole Tortelli','Ingresso · 18–25 anni, gratis','assets/codes/louvre-nicole.png','75126078654016249'],['Audioguida 1','Livello -1, sotto la Piramide · 6 €','assets/codes/louvre-audioguida-1.png','75126078654016358'],['Audioguida 2','Livello -1, sotto la Piramide · 6 €','assets/codes/louvre-audioguida-2.png','75126078654016447']],
+ rows:[['Ingresso','Carrousel o Piramide · Porte des Lions fino alle 17:15'],['Ordine','C263120013404'],['Uscita','Definitiva: niente rientri con lo stesso biglietto']],
+ tips:['Biglietti nominativi: tenete a portata di mano un documento, Nicole anche per l\'età.','Audioguide da restituire allo stesso banco, o sul carrello all\'uscita della Porte des Lions.']},
+sc:{kind:'Monumento',when:'Mar 8 dic · 10:00',title:'Sainte-Chapelle',sub:'Visita libera · 2 biglietti',g:'linear-gradient(135deg,#1a1450,#3b2a8c 50%,#b4386a)',place:'Sainte-Chapelle, 10 Boulevard du Palais, Paris',placeT:'Sainte-Chapelle',pdf:'docs/sainte-chapelle-biglietti.pdf',
+ tix:[['Biglietto 1','Visitatore · 16 €','assets/codes/sainte-chapelle-1.png','759304495716880'],['Biglietto 2 · Nicole','18–25 anni europei · gratis','assets/codes/sainte-chapelle-2.png','759304495716991']],
+ rows:[['Indirizzo','10 boulevard du Palais, 75001'],['Metro','4 Cité · RER B o C Saint-Michel']],
+ tips:['Documento obbligatorio all\'ingresso: carta d\'identità o passaporto valido.','Non arrivate molto prima dell\'orario: si entra dalle 10:00, dopo i controlli del Palazzo di Giustizia.']},
+dinner:{kind:'Cena di compleanno',when:'Dom 6 dic · 20:30',title:'Les Romantiques',sub:'5 Place de l\'Alma · tavolo per due',g:'linear-gradient(135deg,#7a1230,#c8264a 55%,#e8908f)',place:'Les Romantiques, 5 Place de l\'Alma, 75008 Paris',placeT:'Les Romantiques',
+ rows:[['Prenotazione','OpenTable · 2 persone · 20:30'],['Indirizzo','5 Place de l\'Alma, 75008 Paris']],tel:[['+33 1 49 53 94 79','+33149539479']],
+ tips:['Lo scintillio delle 20:00 si vede dal Pont de l\'Alma, a due minuti dal ristorante.']},
+hotel:{kind:'Hotel · 3 notti',when:'Sab 5 → Mar 8 dic',title:'Mercure Paris Alésia',sub:'185 Boulevard Brune, 75014 · Métro 4 Porte d\'Orléans',g:'linear-gradient(135deg,#3f1020,#6d1f39 55%,#b98a3e)',code:'3354313687',codeLabel:'ID Booking',chip:'Booking',place:HOTEL,placeT:'Mercure Paris Alésia',
+ rows:[['Check-in','Sabato dalle 14:00'],['Check-out','Martedì mattina, bagagli in deposito fino alle 14:55'],['Ospiti','2 persone']],
+ tips:['Martedì confermate con la reception il deposito bagagli.']}
+};
+const WORDER=['park','louvre','sc','dinner','hotel'];
+const icWal={park:'<path d="M6 3h7a6 6 0 0 1 0 12H10v6H6zm4 4v4h3a2 2 0 0 0 0-4z"/>',louvre:'<path d="M12 3 2 20h20zm0 5 5.5 9.5h-11z"/>',sc:'<path d="M12 2l3 5v5l-3-2-3 2V7zM5 22V12l7-4 7 4v10h-5v-5h-4v5z"/>',dinner:'<path d="M7 2v8a3 3 0 0 0 2 2.8V22h2V12.8A3 3 0 0 0 13 10V2h-1.5v6h-1V2h-1v6h-1V2zm9 0c-1.7 0-3 2-3 5v6h2v9h2V2z"/>',hotel:'<path d="M3 20V5h2v9h6V8h7a3 3 0 0 1 3 3v9h-2v-3H5v3zm5-7a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>'};
+const wSvg=(k,sz)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="currentColor">${icWal[k]}</svg>`;
+function walletHTML(){return `<div class="wl">${WORDER.map((k,i)=>{const w=WAL[k];return `<button class="wc rise" style="--i:${i+1};--g:${w.g}" data-w="${k}" aria-label="Apri ${esc(w.title)}"><span class="wc-ic">${wSvg(k,120)}</span><span class="wc-top"><small>${esc(w.kind)}</small><small>${esc(w.whenS||w.when)}</small></span><b>${esc(w.title)}</b><span class="wc-bot"><span>${esc(w.sub)}</span>${w.tix?`<em>${w.tix.length} QR</em>`:`<em>${esc(w.chip||w.code||'Prenotato')}</em>`}</span></button>`}).join('')}</div>`}
+function journeyHTML(){
+  const st=(t,txt,sub)=>`<li><b>${t}</b><span>${esc(txt)}${sub?`<small>${esc(sub)}</small>`:''}</span></li>`;
+  return `<div class="box rise jbox wide" style="--i:7"><h5>Casa ↔ aeroporto</h5>
+  <div class="jcols"><div><p class="jt">Andata · sabato 5</p><ol class="jr">${st('06:30','Partenza da Quartiere Leonessa 31','1h40 di strada, nebbia compresa')}${st('08:15','Parcheggio PAM','Codice D4MHFX · prenotato dalle 08:30')}${st('08:35','Navetta gratuita','Terminal 1 in pochi minuti')}${st('08:45','Controlli al Terminal 1','Check-in online dal 4/12')}${st('10:30','Decollo Transavia','Orly alle 12:05')}</ol>
+  <button class="btn2 go2w" data-place="${esc(PAM)}" data-title="Parcheggio PAM Malpensa">Portami al parcheggio</button></div>
+  <div><p class="jt">Ritorno · martedì 8</p><ol class="jr">${st('15:00','Dall\'hotel verso Orly','Métro 4 e 14, circa 50 min')}${st('16:00','Orly, controlli','Due ore e mezza di margine')}${st('18:35','Decollo Transavia','Malpensa alle 20:10')}${st('20:15','Chiamate la navetta PAM','+39 0331 231422 · Arrivi T1')}${st('20:45','In auto verso casa','A casa verso le 22:30')}</ol>
+  <button class="btn2 go2w" data-place="${esc(HOME)}" data-title="Verso casa">Portami a casa</button></div></div></div>`}
+let wCur=null,wSrc=null;
+function openPass(k,src){
+  const w=WAL[k];if(!w)return;wCur=k;wSrc=src||null;
+  const pm=$('#pm'),pc=$('#pc');
+  pc.style.setProperty('--g',w.g);
+  pc.innerHTML=`<div class="ph"><span class="wc-ic">${wSvg(k,150)}</span><div class="wc-top"><small>${esc(w.kind)}</small><button class="px" aria-label="Chiudi">×</button></div><h3>${esc(w.title)}</h3><p>${esc(w.when)}</p></div>
+  ${w.code?`<div class="bc"><small>${esc(w.codeLabel)}</small><div class="bcode" aria-label="${esc(w.code)}">${[...w.code].map((c,i)=>`<i style="--d:${i}">${esc(c)}</i>`).join('')}</div><button class="btn2 pcopy" data-c="${esc(w.code)}">Copia codice</button></div>`:''}
+  ${w.tix?`<div class="tix" id="tix">${w.tix.map((t,i)=>`<div class="tk"><small>${i+1} di ${w.tix.length}</small><b>${esc(t[0])}</b><span>${esc(t[1])}</span><div class="qr"><img src="${t[2]}" alt="Codice di ${esc(t[0])}" loading="eager"></div><button class="tnum pcopy" data-c="${t[3]}">N° ${t[3]}</button></div>`).join('')}</div><div class="tdots">${w.tix.map((t,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><p class="hint">Alzate la luminosità dello schermo prima di mostrarlo. Scorrete per gli altri biglietti.</p>`:''}
+  <dl class="prow">${w.rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>
+  ${w.tips?`<ul class="ptips">${w.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+  <div class="pacts"><button class="go pmap">${icGo}Mappa e percorso</button>${(w.tel||[]).map(t=>`<a class="btn2" href="tel:${t[1]}">Chiama ${esc(t[0])}</a>`).join('')}${w.pdf?`<a class="btn2" href="${w.pdf}" target="_blank" rel="noopener">Apri il PDF originale</a>`:''}</div>`;
+  pm.classList.add('on');pm.setAttribute('aria-hidden','false');document.documentElement.classList.add('lock');
+  const tix=$('#tix');if(tix){tix.addEventListener('scroll',()=>{const i=Math.round(tix.scrollLeft/tix.clientWidth);pc.querySelectorAll('.tdots i').forEach((d,j)=>d.classList.toggle('on',i===j))},{passive:true})}
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(src&&!rm){const a=src.getBoundingClientRect(),b=pc.getBoundingClientRect(),sc=a.width/b.width;pc.style.transition='none';pc.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${sc})`;pc.style.opacity='.6';void pc.offsetWidth;pc.style.transition='';pc.style.transform='';pc.style.opacity=''}
+  setTimeout(()=>{const x=pc.querySelector('.px');x&&x.focus({preventScroll:true})},350);
+  try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+}
+function closePass(){const pm=$('#pm');if(!pm.classList.contains('on'))return;pm.classList.remove('on');pm.setAttribute('aria-hidden','true');document.documentElement.classList.remove('lock');if(wSrc)wSrc.focus({preventScroll:true});wCur=null}
+const fares={airport:14,day:12.30,single:2.55};
+const eur=n=>n.toFixed(2).replace('.',',')+' €';
+const costRows=[['Aeroporto, andata e ritorno (4 biglietti)',4*fares.airport],['Navigo Jour domenica e lunedì (4 forfait)',4*fares.day],['Corse singole sabato e martedì (circa 10)',10*fares.single]];
+function infoHTML(){
+  const pass=(lbl,date,a,an,ta,b,bn,tb,ck)=>`<div class="pass rise" style="--i:${lbl==='Andata'?1:2}"><div class="top"><span>${lbl} · Transavia</span><span>${date}</span></div><div class="mid"><div class="iata">${a}<small>${an} · ${ta}</small></div><div class="path"><span>Diretto</span><i></i><span>1h 35m</span></div><div class="iata r">${b}<small>${bn} · ${tb}</small></div></div><div class="bot"><span>Passeggeri <b>2</b></span><span>Check-in dal <b>${ck}</b></span></div></div>`;
+  return `<div class="dhead rise" style="--i:0"><h2><em>Wallet</em>Biglietti, voli e parcheggio</h2></div>
+  <div class="igrid">
+  ${pass('Andata','sab 5 dic','MXP','Milano','10:30','ORY','Parigi','12:05','04/12')}
+  ${pass('Ritorno','mar 8 dic','ORY','Parigi','18:35','MXP','Milano','20:10','07/12')}
+  <div class="wide wlw"><h5 class="wlh rise" style="--i:3">Il vostro Wallet <span>Toccate una carta per aprirla</span></h5>${walletHTML()}</div>
+  ${journeyHTML()}
+  <div class="box rise" style="--i:5"><h5>Biglietti per due, stima</h5><table>${costRows.map(r=>`<tr><td>${r[0]}</td><td class="n">${eur(r[1])}</td></tr>`).join('')}<tr><td>Totale indicativo</td><td class="n">${eur(costRows.reduce((a,r)=>a+r[1],0))}</td></tr></table>
+  <p class="mutep" style="margin-top:10px">Corsa singola ${eur(fares.single)} · Navigo Jour ${eur(fares.day)} (zone 1–5, aeroporti esclusi) · Ticket aeroporto ${eur(fares.airport)}. Caricateli su Navigo Easy (2 €) o sul telefono con Bonjour RATP.</p></div>
+  <div class="box rise" style="--i:6"><h5>Checklist prima di partire</h5><ul class="chk">${CHECK.map(c=>`<li><label><input type="checkbox" id="${c[0]}" ${(c[0] in checks?checks[c[0]]:c[2])?'checked':''}><span>${esc(c[1])}</span></label></li>`).join('')}</ul></div>
+  <div class="box rise wide" style="--i:7"><h5>Cosa ho sistemato nel vostro piano</h5><ul class="fix">${FIX.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><p class="mutep" style="margin-top:12px">Consigli: chiedete sempre la carafe d'eau, cercate le formule déjeuner a pranzo, e per nomi generici come My French Dinner o La Cantine verificate l'indirizzo esatto prima di andare.</p></div>
+  </div>`;
+}
+
+$('#panels').innerHTML=DAYS.map(D=>`<section class="panel" id="p-${D.id}" role="tabpanel" aria-labelledby="t-${D.id}">${dayHTML(D)}</section>`).join('')+`<section class="panel" id="p-info" role="tabpanel" aria-labelledby="t-info">${infoHTML()}</section>`;
+
+const vis=(D,s)=>!s.v||s.v===(vsel[D.id]||'a');
+function progress(){DAYS.forEach(D=>{const idx=D.stops.map((s,i)=>i).filter(i=>vis(D,D.stops[i])),n=idx.length,c=idx.filter(i=>hearts[D.id+i]).length;const p=$('#pg-'+D.id),b=$('#pb-'+D.id);if(p)p.textContent=c?`${c} di ${n} vissute insieme`:`${n} tappe. Toccate il cuore quando ci siete stati.`;if(b)b.style.width=(c/n*100)+'%'})}
+function setVar(day,v,anim){
+  vsel[day]=v;store.set('vsel',vsel);
+  const p=$('#p-'+day);if(!p)return;p.dataset.v=v;
+  p.querySelectorAll('.vseg button').forEach(b=>b.setAttribute('aria-checked',b.dataset.vv===v));
+  const st=[...p.querySelectorAll('.stop')];st.forEach(x=>x.classList.remove('lastv','vin'));
+  const shown=st.filter(x=>!x.dataset.v||x.dataset.v===v);if(shown.length)shown[shown.length-1].classList.add('lastv');
+  if(anim){let j=0;st.forEach(x=>{if(x.dataset.v===v){x.style.setProperty('--j',j++);void x.offsetWidth;x.classList.add('vin')}})}
+  progress();
+}
+DAYS.forEach(D=>{if(D.variants)setVar(D.id,vsel[D.id]||'a',false)});
+progress();
+
+/* deep stories */
+let dpCtx=null;
+const dpEl=$('#dp'),dpIn=$('#dpIn');
+function deepHTML(D,i){
+  const s=D.stops[i],x=DP[s.deep],g=GR[x.g]||GR.wine;
+  const list=D.stops.map((st,j)=>j).filter(j=>D.stops[j].deep&&DP[D.stops[j].deep]&&vis(D,D.stops[j]));
+  const pos=list.indexOf(i),prev=list[pos-1],next=list[pos+1];
+  const words=x.t.split(' ').map((w,j)=>`<span style="--w:${j}">${esc(w)}</span>`).join(' ');
+  return `<header class="dp-hero" style="--g:${g}"><div class="dp-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="dp-hin"><small>${esc(x.k)}</small><h2>${words}</h2><p>${esc(x.sub)}</p><span class="dp-meta">${esc(D.name)} · ${s.show||s.t}${s.e?' → '+s.e:''}</span></div>
+  <svg class="dp-wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V30C200 0 400 60 600 30S1000 0 1200 30V60Z"/></svg></header>
+  <article class="dp-body">
+  <p class="dp-lead rv">${esc(x.lead)}</p>
+  ${x.sec.map((c,j)=>`<section class="dp-sec rv"><span class="dp-n">${['I','II','III','IV'][j]}</span><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></section>`).join('')}
+  <h4 class="dp-ch rv">${icStar}Da ricordare</h4>
+  <ol class="dp-cur">${x.cur.map((c,j)=>`<li class="rv" style="--d:${j}"><b>${j+1}</b><p>${esc(c)}</p></li>`).join('')}</ol>
+  ${x.tip?`<div class="dp-tip rv" style="--g:${g}"><small>Il consiglio per voi</small><p>${esc(x.tip)}</p></div>`:''}
+  <div class="dp-acts rv"><button class="go dp-go">${icGo}Portami lì</button><button class="btn2 dp-close">Torna al programma</button></div>
+  <nav class="dp-nav">${prev!=null?`<button class="dp-step" data-j="${prev}"><small>‹ Prima</small>${esc(DP[D.stops[prev].deep].t)}</button>`:'<span></span>'}${next!=null?`<button class="dp-step r" data-j="${next}"><small>Dopo ›</small>${esc(DP[D.stops[next].deep].t)}</button>`:'<span></span>'}</nav>
+  </article>`;
+}
+let rvObs=null;
+function armReveal(){if(rvObs)rvObs.disconnect();rvObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvObs.unobserve(e.target)}}),{root:dpEl,threshold:.12});dpIn.querySelectorAll('.rv').forEach(el=>rvObs.observe(el))}
+function renderDeep(d,i,dir){
+  const D=DAYS.find(x=>x.id===d);dpCtx={d,i};dpIn.innerHTML=deepHTML(D,i);dpEl.scrollTop=0;
+  dpIn.classList.remove('sl','sr');if(dir){void dpIn.offsetWidth;dpIn.classList.add(dir>0?'sl':'sr')}
+  armReveal();onDpScroll();
+}
+function openDeep(d,i){
+  renderDeep(d,i,0);dpEl.classList.add('on');dpEl.setAttribute('aria-hidden','false');document.documentElement.classList.add('lock');
+  try{history.pushState({dp:1},'')}catch(e){}
+  setTimeout(()=>{const b=dpEl.querySelector('.dp-back');b&&b.focus({preventScroll:true})},400);
+  try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
+}
+function closeDeep(fromPop){
+  if(!dpEl.classList.contains('on'))return;
+  dpEl.classList.remove('on');dpEl.setAttribute('aria-hidden','true');document.documentElement.classList.remove('lock');
+  if(!fromPop&&history.state&&history.state.dp){try{history.back()}catch(e){}}
+  const c=dpCtx;dpCtx=null;
+  if(c){const el=document.querySelector(`.stop[data-k="${c.d+c.i}"] .more`);if(el)el.focus({preventScroll:true})}
+}
+window.addEventListener('popstate',()=>{if(dpEl.classList.contains('on'))closeDeep(true)});
+function onDpScroll(){const t=dpEl.scrollTop,h=dpEl.scrollHeight-dpEl.clientHeight;$('#dpProg').style.transform=`scaleX(${h>0?Math.min(1,t/h):0})`;const hin=dpIn.querySelector('.dp-hin');if(hin){hin.style.transform=`translateY(${t*.35}px)`;hin.style.opacity=Math.max(0,1-t/320)}dpEl.classList.toggle('scrolled',t>220)}
+dpEl.addEventListener('scroll',onDpScroll,{passive:true});
+dpEl.addEventListener('click',e=>{
+  if(e.target.closest('.dp-back,.dp-close')){closeDeep(false);return}
+  const st=e.target.closest('.dp-step');if(st&&dpCtx){const j=+st.dataset.j;renderDeep(dpCtx.d,j,st.classList.contains('r')?1:-1);return}
+  if(e.target.closest('.dp-go')&&dpCtx){const s=DAYS.find(x=>x.id===dpCtx.d).stops[dpCtx.i];openSheet(s.title,s.place)}
+});
+let dx0=null,dy0=0;
+dpEl.addEventListener('touchstart',e=>{const t=e.touches[0];dx0=t.clientX<40?t.clientX:null;dy0=t.clientY},{passive:true});
+dpEl.addEventListener('touchend',e=>{if(dx0==null)return;const t=e.changedTouches[0];if(t.clientX-dx0>90&&Math.abs(t.clientY-dy0)<80)closeDeep(false);dx0=null},{passive:true});
+
+/* scene */
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function roofs(x0,x1,base,hmin,hmax,fill,winOp,skip){
+  let x=x0,out='';
+  while(x<x1){const w=50+rnd()*70,h=hmin+rnd()*(hmax-hmin);
+    if(skip&&x+w>skip[0]&&x<skip[1]){x+=w;continue}
+    const m=12+rnd()*10;
+    out+=`<path d="M${x} ${base}V${base-h}L${x+8} ${base-h-m}H${x+w-8}L${x+w} ${base-h}V${base}Z" fill="${fill}"/>`;
+    const ch=1+Math.floor(rnd()*3);for(let c=0;c<ch;c++){const cx=x+10+rnd()*(w-24);out+=`<rect x="${cx}" y="${base-h-m-10}" width="7" height="12" fill="${fill}"/>`}
+    if(winOp){const cols=Math.floor(w/18),rows=Math.floor(h/20);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(rnd()<.28)out+=`<rect class="win" x="${x+8+c*18}" y="${base-h+8+r*20}" width="6" height="9" fill="#ffd58a" fill-opacity="${winOp}"/>`}
+      for(let c=0;c<cols;c++)if(rnd()<.5)out+=`<rect class="win" x="${x+8+c*18}" y="${base-h-m+5}" width="6" height="7" fill="#ffd58a" fill-opacity="${winOp*.8}"/>`}
+    x+=w+(rnd()<.3?6:0)}
+  return out}
+const far=`<path d="M0 430V360C120 330 220 300 320 300S500 340 600 380V430Z" fill="#7a3b52" fill-opacity=".35"/>
+<g fill="#7a3b52" fill-opacity=".5"><path d="M268 302a32 30 0 0 1 64 0z"/><rect x="290" y="250" width="20" height="30"/><path d="M286 252a14 20 0 0 1 28 0z"/><rect x="298" y="222" width="4" height="12"/><path d="M246 306a16 16 0 0 1 32 0z"/><path d="M322 306a16 16 0 0 1 32 0z"/><rect x="250" y="300" width="100" height="16"/><rect x="296" y="270" width="8" height="36"/><path d="M290 282a10 14 0 0 1 20 0z"/></g>`+roofs(0,1200,436,26,70,'#5b2338',0,null).replace(/fill="#5b2338"/g,'fill="#6a2c44" fill-opacity=".55"');
+$('#far').innerHTML=far;
+$('#near').innerHTML=roofs(-20,1220,446,40,118,'#2a0e18',.9,[900,1180])+Array.from({length:14},(_,i)=>{const cx=905+i*20+rnd()*8,r=14+rnd()*12;return `<circle cx="${cx}" cy="${446-r*.6}" r="${r}" fill="#2f1220"/>`}).join('');
+$('#shim').innerHTML=Array.from({length:26},()=>{const x=rnd()*1200,y=448+rnd()*28,w=8+rnd()*30;return `<path d="M${x} ${y.toFixed(1)}h${w.toFixed(1)}" stroke-width="${(1+rnd()*1.5).toFixed(1)}"/>`}).join('');
+const hw=y=>{const t=[[0,120],[-60,88],[-120,66],[-230,34],[-340,12],[-395,5]];for(let i=1;i<t.length;i++){if(y>=t[i][0]){const[a,b]=[t[i-1],t[i]];return a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0])}}return 5};
+let sp='';for(let i=0;i<90;i++){const y=-395+rnd()*380,w=hw(y)*.92,x=(rnd()*2-1)*w;if(y>-60&&Math.abs(x)<70)continue;sp+=`<circle class="spk" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.3+rnd()*1.6).toFixed(1)}" fill="#fff" style="animation-delay:${(-rnd()*2).toFixed(2)}s;animation-duration:${(1.2+rnd()*1.4).toFixed(2)}s"/>`}
+$('#spks').innerHTML=sp;
+$('#snow').innerHTML=Array.from({length:42},()=>`<i style="left:${(rnd()*100).toFixed(1)}%;--dx:${((rnd()-.5)*80).toFixed(0)}px;width:${(2+rnd()*3).toFixed(1)}px;height:${(2+rnd()*3).toFixed(1)}px;animation-duration:${(8+rnd()*10).toFixed(1)}s;animation-delay:-${(rnd()*18).toFixed(1)}s"></i>`).join('');
+
+/* navigation */
+const ids=VIEWS.map(v=>v.id);
+let cur=null;
+const hero=$('#hero'),sub=$('#daysub'),ind=$('#ind');
+function moveInd(){const t=$('#t-'+cur);if(!t)return;ind.style.width=t.offsetWidth+'px';ind.style.transform=`translateX(${t.offsetLeft}px)`}
+function go(id,push){
+  if(!ids.includes(id))id='sab';
+  if(id===cur)return;
+  const dir=cur?Math.sign(ids.indexOf(id)-ids.indexOf(cur)):1;
+  if(cur)$('#p-'+cur).classList.remove('on','play');
+  cur=id;
+  ids.forEach(x=>{const t=$('#t-'+x);t.setAttribute('aria-selected',x===id);t.tabIndex=x===id?0:-1});
+  const p=$('#p-'+id);p.dataset.dir=dir;p.classList.add('on');void p.offsetWidth;p.classList.add('play');
+  moveInd();
+  const D=DAYS.find(d=>d.id===id);
+  hero.dataset.sky=D?D.sky:4;
+  sub.classList.add('swap');
+  setTimeout(()=>{sub.textContent=D?`${D.name} · ${D.title}`:'Wallet: voli, biglietti, parcheggio e checklist';sub.classList.remove('swap')},260);
+  if(push&&location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}}
+  const nav=$('.tabs');if(push&&nav.getBoundingClientRect().top<=0)window.scrollTo({top:hero.offsetHeight,behavior:'smooth'});
+}
+tabsEl.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)go(t.id.slice(2),true)});
+tabsEl.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=ids.indexOf(cur)+(e.key==='ArrowRight'?1:-1);if(i>=0&&i<ids.length){go(ids[i],true);$('#t-'+ids[i]).focus()}});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1),false));
+const roInd=new ResizeObserver(moveInd);roInd.observe(tabsEl);
+let tx=0,ty=0,tt=0;
+$('#panels').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now()},{passive:true});
+$('#panels').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-tt<700){const i=ids.indexOf(cur)+(dx<0?1:-1);if(i>=0&&i<ids.length)go(ids[i],true)}},{passive:true});
+
+/* card actions */
+let sheetPlace='',sheetMode='transit',lastFocus=null;
+const enc=encodeURIComponent;
+function links(){const q=enc(sheetPlace);$('#oG').href=`https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=${sheetMode}`;$('#oW').href=`https://waze.com/ul?q=${q}&navigate=yes`;$('#oA').href=`https://maps.apple.com/?daddr=${q}&dirflg=${sheetMode==='walking'?'w':'r'}`;$('#oGs').textContent=sheetMode==='walking'?'Percorso a piedi':'Percorso con metro e RER';$('#mT').setAttribute('aria-pressed',sheetMode==='transit');$('#mW').setAttribute('aria-pressed',sheetMode==='walking')}
+function openSheet(title,place){sheetPlace=place;$('#shT').textContent=title;$('#shA').textContent=place;links();lastFocus=document.activeElement;$('#scrim').classList.add('on');const s=$('#sheet');s.classList.add('on');s.setAttribute('aria-hidden','false');setTimeout(()=>$('#oG').focus({preventScroll:true}),300);try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+function closeSheet(){$('#scrim').classList.remove('on');const s=$('#sheet');s.classList.remove('on');s.setAttribute('aria-hidden','true');if(lastFocus)lastFocus.focus({preventScroll:true})}
+$('#scrim').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#sheet').classList.contains('on'))closeSheet();else if($('#pm').classList.contains('on'))closePass();else closeDeep(false)}});
+$('#pm').addEventListener('click',e=>{
+  if(e.target.id==='pm'||e.target.closest('.px')){closePass();return}
+  const c=e.target.closest('.pcopy');if(c){copy(c.dataset.c,'Copiato');return}
+  if(e.target.closest('.pmap')&&wCur){openSheet(WAL[wCur].placeT,WAL[wCur].place)}
+});
+$('#mT').addEventListener('click',()=>{sheetMode='transit';links()});
+$('#mW').addEventListener('click',()=>{sheetMode='walking';links()});
+let tmo;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tmo);tmo=setTimeout(()=>t.classList.remove('on'),1800)}
+function copy(txt,msg){try{navigator.clipboard.writeText(txt).then(()=>toast(msg),()=>toast(txt))}catch(e){toast(txt)}}
+$('#cpy').addEventListener('click',()=>copy(sheetPlace,'Indirizzo copiato'));
+let sy=0;$('#sheet').addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});
+$('#sheet').addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-sy>80)closeSheet()},{passive:true});
+
+$('#panels').addEventListener('click',e=>{
+  const f=e.target.closest('.fbtn');if(f){f.setAttribute('aria-expanded',f.getAttribute('aria-expanded')!=='true');return}
+  const g=e.target.closest('.go');if(g){const s=DAYS.find(d=>d.id===g.dataset.d).stops[+g.dataset.i];openSheet(s.title,s.place);return}
+  const vb=e.target.closest('.vseg button');if(vb){if(vb.getAttribute('aria-checked')!=='true'){setVar(vb.dataset.day,vb.dataset.vv,true);try{navigator.vibrate&&navigator.vibrate(8)}catch(er){}}return}
+  const mo=e.target.closest('.more');if(mo){openDeep(mo.dataset.d,+mo.dataset.i);return}
+  const g2=e.target.closest('.go2,.go2w');if(g2){openSheet(g2.dataset.title,g2.dataset.place);return}
+  const wb=e.target.closest('[data-w]');if(wb){openPass(wb.dataset.w,wb);return}
+  const h=e.target.closest('.heart');if(h){const k=h.dataset.k,on=!hearts[k];if(on)hearts[k]=1;else delete hearts[k];store.set('hearts',hearts);h.setAttribute('aria-pressed',on);h.closest('.stop').classList.toggle('done',on);progress();if(on){toast('Un ricordo in più');try{navigator.vibrate&&navigator.vibrate([10,40,10])}catch(er){}}return}
+  if(e.target.id==='cpid')copy('3354313687','ID prenotazione copiato');
+});
+$('#panels').addEventListener('change',e=>{if(e.target.matches('.chk input')){checks[e.target.id]=e.target.checked;store.set('checks',checks)}});
+
+/* time */
+const T=(d,hm)=>{const[h,m]=hm.split(':').map(Number);return Date.UTC(2026,11,d,h-1,m)};
+const START=Date.UTC(2026,11,5,5,30),END=Date.UTC(2026,11,8,21,30);
+function tick(){
+  const now=Date.now(),cd=$('#cd');
+  if(now<START){const ms=START-now,dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);cd.textContent=dd>0?`Si parte tra ${dd} ${dd===1?'giorno':'giorni'} e ${hh} ${hh===1?'ora':'ore'}`:`Si parte tra ${hh} h ${mm} min`}
+  else if(now<END){const D=DAYS.find(d=>now<T(d.d+1,'00:00'))||DAYS[3];cd.textContent=D.bday?'Joyeux anniversaire, Nicole':`Giorno ${DAYS.indexOf(D)+1} di 4 · siete a Parigi`}
+  else cd.textContent='Au revoir, Paris. À la prochaine.';
+  document.querySelectorAll('.stop.now').forEach(s=>{s.classList.remove('now');const t=s.querySelector('.tag.now');if(t)t.remove()});
+  if(now>=START&&now<END){DAYS.forEach(D=>{D.stops.forEach((s,i)=>{const a=T(D.d,s.t),nx=D.stops[i+1],b=nx?T(D.d,nx.t):a+2*36e5;if(now>=a&&now<b){const el=document.querySelector(`.stop[data-k="${D.id+i}"]`);if(el){el.classList.add('now');let tg=el.querySelector('.tags');if(!tg){tg=document.createElement('div');tg.className='tags';el.querySelector('.card').prepend(tg)}const n=document.createElement('span');n.className='tag now';n.textContent='Adesso';tg.prepend(n)}}})})}
+}
+tick();setInterval(tick,30000);
+
+const h0=location.hash.slice(1);
+let start=ids.includes(h0)?h0:'sab';
+if(!ids.includes(h0)){const now=Date.now();if(now>=START&&now<END){const D=DAYS.find(d=>now<T(d.d+1,'00:00'));if(D)start=D.id}}
+go(start,false);
+const fab=$('#fab');fab.innerHTML=icHotel+'Hotel';
+fab.addEventListener('click',()=>openSheet('Rientro al Mercure Paris Alésia',HOTEL));
+let lastY=scrollY;addEventListener('scroll',()=>{const y=scrollY,pastHero=y>hero.offsetHeight*.6;fab.classList.toggle('hide',!pastHero||(y>lastY+4));if(Math.abs(y-lastY)>4)lastY=y},{passive:true});
+}
+</script>
+</body>
+</html>
